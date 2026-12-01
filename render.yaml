@@ -1,0 +1,38 @@
+# Render Blueprint — backend FastAPI GradaTim (panduan: docs/PANDUAN_DEPLOY.md).
+# Database TIDAK di sini: pakai Neon (Postgres gratis Render kedaluwarsa setelah 30 hari).
+services:
+  - type: web
+    name: gradatim-api
+    runtime: python
+    plan: free
+    region: singapore
+    rootDir: backend
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    # Free plan tidak punya pre-deploy command → migrasi dijalankan setiap start (idempoten).
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      # Diisi manual di dashboard (sync: false = tidak disimpan di repo)
+      - key: DATABASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Dibuat acak oleh Render. Catat nilainya bila nanti pindah ke VM (token login tetap berlaku).
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "10080"   # 7 hari — JWT tanpa refresh, peserta jangan disuruh login tiap jam
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: EKSPLORASI_RASIO
+        value: "0.2"     # dogfooding (docs/AI.md §2); peserta diberi tahu secara umum

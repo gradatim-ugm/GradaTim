@@ -2,7 +2,7 @@
 
 from datetime import time
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -30,6 +30,25 @@ class Settings(BaseSettings):
     # Peluang tiap task ditempatkan di slot acak saat penjadwalan goal (eksplorasi, docs/AI.md §2).
     # 0 = mati (default: tes & produksi). Dogfooding: 0.2, peserta diberi tahu secara umum.
     EKSPLORASI_RASIO: float = Field(0.0, ge=0.0, le=1.0)
+
+    # Origin frontend yang boleh memanggil API langsung dari browser (CORS), dipisah koma.
+    # Contoh: "https://gradatim.vercel.app,http://localhost:3000". Kosong = CORS mati
+    # (frontend lewat proxy Next.js / satu domain di balik reverse proxy).
+    CORS_ORIGINS: str = ""
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _pakai_driver_psycopg3(cls, url: str) -> str:
+        """URL dari Neon/Supabase/Render (`postgres://` atau `postgresql://`) membuat SQLAlchemy mencari
+        psycopg2, padahal yang terpasang psycopg 3 → arahkan ke `postgresql+psycopg://`."""
+        for awalan in ("postgres://", "postgresql://"):
+            if url.startswith(awalan):
+                return "postgresql+psycopg://" + url[len(awalan):]
+        return url
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     # extra="ignore": variabel lama di .env (mis. OPENAI_API_KEY) tidak bikin crash
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

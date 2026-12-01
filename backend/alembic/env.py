@@ -12,7 +12,8 @@ import app.models  # noqa: F401  (registrasi 10 tabel ke Base.metadata)
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# configparser memakai % untuk interpolasi → password ber-% (URL-encoded) harus di-escape
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
