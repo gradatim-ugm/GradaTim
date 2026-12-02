@@ -42,6 +42,7 @@ export function tujuanAman(next: string | null): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
     return "/";
   }
-  if (next.startsWith("/login") || next.startsWith("/register")) return "/";
+  // /persetujuan sendiri juga ditolak: setelah setuju, halaman itu me-redirect ke `next` → bisa berputar.
+  if (["/login", "/register", "/persetujuan"].some((jalur) => next.startsWith(jalur))) return "/";
   return next;
 }

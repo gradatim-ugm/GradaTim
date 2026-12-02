@@ -25,6 +25,7 @@ erDiagram
         varchar(100) nama
         varchar(255) email UK "unik, huruf kecil"
         varchar(255) password "hash bcrypt"
+        timestamp persetujuan_riset_pada "nullable, WIB; null = belum setuju riset"
     }
     goal {
         integer id_goal PK
@@ -125,6 +126,7 @@ Kardinalitas: `user 1–N goal`, `goal 1–N milestone`, `milestone 1–N milest
 | `nama` | varchar(100) | tidak | Nama tampilan |
 | `email` | varchar(255), unik, index | tidak | Email login, disimpan huruf kecil |
 | `password` | varchar(255) | tidak | Hash bcrypt (bukan plaintext) |
+| `persetujuan_riset_pada` | timestamp | ya | Waktu user menyetujui datanya dipakai untuk riset (WIB, halaman `/persetujuan`). Kosong = belum setuju; datanya tidak ikut dataset |
 
 ### `goal`
 

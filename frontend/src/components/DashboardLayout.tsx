@@ -14,19 +14,23 @@ export default function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
-  const { status, errorMessage, keluarManual, retry, logout } = useAuth();
+  const { status, user, errorMessage, keluarManual, retry, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   useSusunUlangOtomatis();
+  // Peserta wajib menyetujui riset sekali sebelum memakai dashboard (juga user lama).
+  const perluPersetujuan = status === "authenticated" && !user?.persetujuan_riset_pada;
 
   useEffect(() => {
     if (status === "unauthenticated") {
       // Habis menekan Keluar: jangan simpan halaman terakhir untuk user berikutnya.
       router.replace(keluarManual ? "/login" : `/login?next=${encodeURIComponent(pathname)}`);
+    } else if (perluPersetujuan) {
+      router.replace(`/persetujuan?next=${encodeURIComponent(pathname)}`);
     }
-  }, [status, keluarManual, router, pathname]);
+  }, [status, keluarManual, perluPersetujuan, router, pathname]);
 
-  if (status !== "authenticated") {
+  if (status !== "authenticated" || perluPersetujuan) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#E9E6DF] p-4 text-[#30312B]">
         {status === "error" ? (

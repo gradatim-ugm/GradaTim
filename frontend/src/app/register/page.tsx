@@ -33,7 +33,8 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (status === "authenticated") router.replace("/");
+    // User baru belum menyetujui riset; user lama yang sudah setuju diteruskan halaman itu ke "/".
+    if (status === "authenticated") router.replace("/persetujuan");
   }, [status, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {

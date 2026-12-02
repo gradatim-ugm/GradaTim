@@ -16,6 +16,8 @@ export type UserRead = {
   id_user: number;
   nama: string;
   email: string;
+  /** null = belum menyetujui riset → diarahkan ke /persetujuan. */
+  persetujuan_riset_pada: WibDateTime | null;
 };
 
 export type UserCreate = {

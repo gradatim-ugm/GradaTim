@@ -14,6 +14,8 @@ cd backend
 - **Semua sesi ikut**, termasuk yang belum dikonfirmasi dan sesi eksplorasi, agar tingkat konfirmasi
   bisa dilaporkan. **Untuk training, pakai baris yang `label`-nya terisi.**
 - Sesi eksplorasi tidak dipisah; dibedakan lewat kolom `eksplorasi`.
+- **Hanya user yang sudah menyetujui riset** (`user.persetujuan_riset_pada` terisi lewat halaman
+  `/persetujuan` setelah daftar). Sesi user yang belum setuju tidak diekspor sama sekali.
 - Identitas user disamarkan (`u01`, `u02`, ...). Dataset tidak memuat nama, email, maupun judul goal/task.
 - File CSV hasil ekspor berisi data pengguna: **jangan di-commit** ke repository.
 

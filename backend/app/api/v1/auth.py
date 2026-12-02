@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_db
+from app.core import waktu
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
 from app.schemas.user import Token, UserCreate, UserLogin, UserRead
@@ -45,4 +46,16 @@ def login(payload: UserLogin, db: Session = Depends(get_db)) -> Token:
 
 @router.get("/me", response_model=UserRead)
 def me(current_user: User = Depends(get_current_user)) -> User:
+    return current_user
+
+
+@router.post("/persetujuan", response_model=UserRead)
+def setujui_riset(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+) -> User:
+    """User menyetujui datanya dipakai untuk riset. Idempoten: waktu persetujuan pertama dipertahankan."""
+    if current_user.persetujuan_riset_pada is None:
+        current_user.persetujuan_riset_pada = waktu.sekarang()
+        db.commit()
+        db.refresh(current_user)
     return current_user
