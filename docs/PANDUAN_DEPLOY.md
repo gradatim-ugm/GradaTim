@@ -12,9 +12,9 @@ Browser memanggil backend Render **langsung** (CORS), bukan lewat proxy Next.js,
 Vercel punya batas waktu sedangkan decompose/rinci minggu (LLM) bisa lebih dari satu menit.
 
 > Ketentuan free tier tiap layanan bisa berubah — cek lagi saat mendaftar.
-> Repo milik akun GitHub **AkioAfif**: Render & Vercel perlu izin ke repo itu, jadi langkah
-> "hubungkan repo" paling mudah dilakukan Akio (atau Akio memasang GitHub App Render/Vercel
-> untuk repo ini lalu mengundang anggota lain ke project/team-nya).
+> Repo ada di organization GitHub **gradatim-ugm** (Owner: Akio & Argya). Saat Render/Vercel
+> meminta akses GitHub, pasang GitHub App-nya di organization `gradatim-ugm` (cukup repo GradaTim).
+> Pembagian: Neon + Render dipegang Argya, Vercel dipegang Akio.
 
 Urutan: **Neon → Render → Vercel → isi CORS → pinger → uji**.
 
@@ -39,7 +39,7 @@ sedikit lebih lambat (di bawah satu detik), tidak masalah.
 ## 2. Backend — Render
 
 1. Daftar di <https://render.com> (login pakai GitHub).
-2. **New → Blueprint** → pilih repo `AkioAfif/GradaTim`. Render membaca `render.yaml` dan membuat
+2. **New → Blueprint** → pilih repo `gradatim-ugm/GradaTim`. Render membaca `render.yaml` dan membuat
    service **gradatim-api** (free, Singapore, auto-deploy dari `main`).
 3. Isi env yang diminta (yang lain sudah terisi dari `render.yaml`):
 
