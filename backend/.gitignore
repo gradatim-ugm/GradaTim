@@ -15,3 +15,5 @@ htmlcov/
 
 # Dataset model personalisasi berisi data pengguna (scripts/ekspor_dataset.py)
 dataset_personalisasi*.csv
+# Dataset tiruan hasil ai_model/personalisasi/sintetis.py (bisa dibuat ulang kapan saja)
+dataset_sintetis*.csv
