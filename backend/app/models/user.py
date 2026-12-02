@@ -16,6 +16,9 @@ class User(Base):
     nama: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password: Mapped[str] = mapped_column(String(255))  # hash, bukan plaintext
+    # Kapan user menyetujui pemakaian datanya untuk riset (halaman /persetujuan); null = belum.
+    # Dataset model personalisasi hanya memuat user yang sudah setuju.
+    persetujuan_riset_pada: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
     goals: Mapped[list["Goal"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     time_constraints: Mapped[list["TimeConstraint"]] = relationship(back_populates="user", cascade="all, delete-orphan")

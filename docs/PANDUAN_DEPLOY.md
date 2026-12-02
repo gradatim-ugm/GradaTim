@@ -109,7 +109,7 @@ Jika ada error:
 | Request ke `/api/v1/...` di domain Vercel (404) | `NEXT_PUBLIC_API_BASE_URL` belum diisi saat build → isi lalu Redeploy |
 | Render log: `password authentication failed` | `DATABASE_URL` salah salin |
 | Decompose gagal 502/503 | `LLM_API_KEY` kosong/salah atau kuota Gemini habis |
-| Login lama sekali sekali-sekali | backend sedang bangun dari tidur → cek pinger |
+| Muncul banner "Server sedang bangun..." / login lama sekali-sekali | backend sedang bangun dari tidur → cek pinger |
 
 ---
 
@@ -142,13 +142,91 @@ pg_dump "<connection string Neon>" -Fc -f backup_gradatim_YYYYMMDD.dump
 
 VM DTETI hanya boleh menyala sejak H-1 presentasi dan dimatikan asisten setelah penilaian, jadi
 Neon + Render + Vercel tetap menjadi server utama pengumpulan data; VM berisi **salinan** untuk
-penilaian. Garis besarnya (detail & file docker compose produksi disiapkan terpisah):
+penilaian.
+
+```
+Internet ──80/443──► Caddy ──/api/*, /health, /docs──► backend (FastAPI) ──► db (Postgres 17)
+                          └──────── selain itu ──────► frontend (Next.js standalone)
+```
+
+| File | Isi |
+|---|---|
+| `docker-compose.prod.yml` | db, backend, frontend, caddy. Hanya Caddy yang membuka port ke luar |
+| `deploy/Caddyfile` | routing satu domain + HTTPS otomatis |
+| `deploy/.env.prod.example` | contoh isi rahasia → salin ke `deploy/.env.prod` (di-gitignore) |
+| `deploy/salin_data.sh` | dump Neon → restore ke db VM |
+| `frontend/Dockerfile` | build Next.js standalone (Vercel tidak memakainya) |
+
+Frontend dan backend satu domain, jadi CORS tidak diperlukan; `NEXT_PUBLIC_API_BASE_URL=/api/v1`
+dibekukan saat build image. Backend menjalankan `alembic upgrade head` setiap start, sama seperti Render.
+
+### 0. Latihan di laptop dulu (wajib, sebelum H-1)
+
+VM baru ada di H-1, jadi jangan debugging di sana. Dengan Docker Desktop:
+
+```powershell
+copy deploy\.env.prod.example deploy\.env.prod
+# isi: DOMAIN=:80, HTTP_PORT=8088, HTTPS_PORT=8443, POSTGRES_PASSWORD, JWT_SECRET_KEY, LLM_API_KEY
+docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+```
+
+Buka <http://localhost:8088> (daftar → persetujuan → dashboard), <http://localhost:8088/docs>.
+Selesai: `docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod down -v`.
+
+### 1. Siapkan VM
 
 1. VM `reguler-kelompok-<n>` / `iup-kelompok-<n>`: Standard_B2ls_v2, Ubuntu Server LTS,
-   disk Standard SSD ≤ 32 GiB, satu public IP, NSG buka port 80/443 (+22 untuk SSH).
-2. Install Docker, `git clone` repo, isi `.env` (boleh pakai `JWT_SECRET_KEY` yang sama dengan
-   Render supaya token login lama tetap berlaku).
-3. `docker compose up -d` (db + backend + frontend + reverse proxy).
-4. Salin data: `pg_dump` dari Neon → `pg_restore` ke Postgres di VM.
-5. Frontend di VM memakai satu domain dengan backend (reverse proxy), jadi CORS tidak diperlukan
-   di sana.
+   disk Standard SSD ≤ 32 GiB, satu public IP.
+2. NSG: buka port **80** dan **443** (TCP; 443/UDP opsional untuk HTTP/3) + **22** untuk SSH.
+   Port 80 wajib terbuka walau situs memakai HTTPS: Let's Encrypt memverifikasi lewat port 80.
+3. SSH ke VM, pasang Docker:
+   ```bash
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker $USER   # lalu logout-login SSH
+   ```
+
+### 2. Clone dan isi rahasia
+
+```bash
+git clone https://github.com/gradatim-ugm/GradaTim.git && cd GradaTim
+cp deploy/.env.prod.example deploy/.env.prod
+nano deploy/.env.prod
+```
+
+- `DOMAIN=<ip-publik>.sslip.io` (mis. `20.1.2.3.sslip.io`). sslip.io memetakan nama itu ke IP
+  tersebut tanpa perlu membeli domain, dan Caddy mengurus sertifikat HTTPS-nya sendiri.
+- `POSTGRES_PASSWORD`: `openssl rand -hex 24` (huruf/angka saja, karena dipakai di URL koneksi).
+- `JWT_SECRET_KEY`: salin dari Render (Environment) agar token login peserta tetap berlaku.
+- `LLM_API_KEY`: sama dengan Render.
+
+### 3. Jalankan
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod ps     # semua Up, backend (healthy)
+```
+
+Build pertama ±5–10 menit (RAM 4 GB cukup). Cek `https://<DOMAIN>/health` → `{"status":"ok"}`.
+Sertifikat HTTPS biasanya terbit dalam satu menit; bila gagal, lihat `... logs caddy`
+(penyebab umum: port 80 belum dibuka di NSG).
+
+### 4. Salin data dari Neon
+
+```bash
+NEON_URL='postgresql://...neon.tech/neondb?sslmode=require&channel_binding=require' deploy/salin_data.sh
+```
+
+Isi database VM **ditimpa** dengan isi Neon (Neon hanya dibaca). Skrip menyimpan dump di
+`deploy/neon_<waktu>.dump` (di-gitignore; berisi data pengguna), menghentikan backend selama restore,
+lalu mencetak jumlah user/goal/task/sesi dan revisi Alembic untuk dibandingkan dengan Neon.
+Jalankan lagi kapan saja untuk menyegarkan salinan (mis. pagi hari presentasi).
+
+### 5. Update kode di VM
+
+```bash
+git pull
+docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+```
+
+Data tetap aman di volume `pgdata`. Jangan memakai `down -v` di VM: itu menghapus database dan
+sertifikat HTTPS (`caddy_data`; Let's Encrypt membatasi penerbitan ulang).

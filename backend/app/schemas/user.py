@@ -1,5 +1,8 @@
 """Pydantic request/response schemas - user.py (FR-1)"""
 
+from datetime import datetime
+from typing import Optional
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -28,6 +31,8 @@ class UserRead(BaseModel):
     id_user: int
     nama: str
     email: EmailStr
+    # WIB naive; null = belum menyetujui → frontend mengarahkan ke halaman persetujuan
+    persetujuan_riset_pada: Optional[datetime] = None
 
 
 class Token(BaseModel):

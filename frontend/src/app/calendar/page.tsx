@@ -10,14 +10,13 @@ import AgendaModal from "../../components/jadwal/AgendaModal";
 import HasilSusunUlang from "../../components/jadwal/HasilSusunUlang";
 import KotakPerluKonfirmasi from "../../components/jadwal/KotakPerluKonfirmasi";
 import SesiCard, { gayaSesi } from "../../components/jadwal/SesiCard";
-import { useSekarang, useSusunUlang } from "../../components/jadwal/hooks";
+import { useSekarang, useSesiPerluKonfirmasi, useSusunUlang } from "../../components/jadwal/hooks";
 import { cardClass, errorBoxClass, secondaryButtonClass } from "../../components/ui";
 import { deleteAgenda } from "../../lib/api/agenda";
 import { toApiError, type ApiError } from "../../lib/api/client";
 import { invalidateJadwal, useAgenda, useJadwalMinggu } from "../../lib/api/queries";
 import type { AgendaRead, BlokKalender, JadwalMingguan, SesiRead } from "../../lib/api/types";
 import { segmenHarian, susunLajur } from "../../lib/kalender";
-import { sesiPerluKonfirmasi } from "../../lib/sesi";
 import {
   NAMA_HARI_PENDEK,
   awalMinggu,
@@ -350,7 +349,8 @@ export default function CalendarPage() {
     susunUlang.reset(); // hasil susun ulang hanya berlaku untuk minggu ini
   }
 
-  const perluKonfirmasi = jadwal.data ? sesiPerluKonfirmasi(jadwal.data.sesi, sekarang) : [];
+  // selalu relatif ke hari ini (termasuk akhir minggu lalu), bukan minggu yang sedang ditampilkan
+  const perluKonfirmasi = useSesiPerluKonfirmasi(sekarang).sesi;
   const sesiTerkini = useMemo(
     () => new Map((jadwal.data?.sesi ?? []).map((s) => [s.id_jadwal, s])),
     [jadwal.data]
@@ -438,7 +438,7 @@ export default function CalendarPage() {
 
         {perluKonfirmasi.length > 0 && (
           <div className="mt-5">
-            <KotakPerluKonfirmasi sesi={perluKonfirmasi} sekarang={sekarang} />
+            <KotakPerluKonfirmasi id="perlu-konfirmasi" sesi={perluKonfirmasi} sekarang={sekarang} />
           </div>
         )}
 

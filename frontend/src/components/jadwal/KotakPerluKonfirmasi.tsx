@@ -4,6 +4,7 @@ import { AlertCircle } from "lucide-react";
 
 import type { SesiRead } from "../../lib/api/types";
 import SesiCard from "./SesiCard";
+import TombolPengingatBrowser from "./TombolPengingatBrowser";
 
 /**
  * Sesi yang sudah mulai/terlewat dan belum dikonfirmasi — sumber label model personalisasi
@@ -27,6 +28,9 @@ export default function KotakPerluKonfirmasi({
       <p className="mt-1 text-sm text-[#7A5A1E]">
         Apakah sesi ini kamu kerjakan? Konfirmasi bisa sampai 48 jam setelah sesi berakhir.
       </p>
+      <div className="mt-3">
+        <TombolPengingatBrowser />
+      </div>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         {sesi.map((s) => (
           <SesiCard key={s.id_jadwal} sesi={s} sekarang={sekarang} tampilTanggal />

@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from app.core.status import JADWAL_DILEWATI, JADWAL_SELESAI
-from app.models import Goal, JadwalTask, Milestone, MoodQuestionnaire, Task
+from app.models import Goal, JadwalTask, Milestone, MoodQuestionnaire, Task, User
 
 KOLOM_FITUR = [
     "jam_mulai",
@@ -53,6 +53,7 @@ _LABEL = {JADWAL_SELESAI: 1, JADWAL_DILEWATI: 0}
 def baris_dataset(db: DbSession, sampai: datetime) -> list[dict[str, Any]]:
     """Semua sesi yang berakhir paling lambat `sampai`, urut waktu mulai.
 
+    - hanya user yang sudah menyetujui riset (`user.persetujuan_riset_pada` terisi, halaman /persetujuan).
     - user disamarkan (`u01`, `u02`, ... menurut id_user) agar dataset aman masuk lampiran laporan.
     - label: 1 = selesai, 0 = dilewati (dikonfirmasi user), None = belum dikonfirmasi.
     - fitur dari snapshot `jadwal_task.fitur`; kosong untuk sesi yang dibuat sebelum snapshot ada.
@@ -64,7 +65,8 @@ def baris_dataset(db: DbSession, sampai: datetime) -> list[dict[str, Any]]:
         .join(Task, JadwalTask.id_task == Task.id_task)
         .join(Milestone, Task.id_milestone == Milestone.id_milestone)
         .join(Goal, Milestone.id_goal == Goal.id_goal)
-        .where(JadwalTask.waktu_selesai <= sampai)
+        .join(User, Goal.id_user == User.id_user)
+        .where(JadwalTask.waktu_selesai <= sampai, User.persetujuan_riset_pada.is_not(None))
         .order_by(JadwalTask.waktu_mulai, JadwalTask.id_jadwal)
     ).all()
     id_users = sorted({uid for _, uid in rows})

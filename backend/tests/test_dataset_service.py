@@ -13,8 +13,9 @@ def dt(day, hour, minute=0):
     return datetime(2026, 10, day, hour, minute)
 
 
-def buat_task(db, email):
-    user = User(nama=email, email=email, password="x")
+def buat_task(db, email, setuju=True):
+    user = User(nama=email, email=email, password="x",
+                persetujuan_riset_pada=datetime(2026, 10, 1, 8) if setuju else None)
     goal = Goal(user=user, judul_goal="Belajar")
     milestone = Milestone(goal=goal, judul_milestone="M1")
     task = Task(milestone=milestone, nama_task="T", durasi_estimasi=60)
@@ -74,6 +75,17 @@ def test_user_disamarkan_menurut_id(db):
     sesi(db, task_a, dt(6, 10), JADWAL_SELESAI)
 
     assert [b["user"] for b in baris_dataset(db, SAMPAI)] == ["u02", "u01"]
+
+
+def test_user_belum_setuju_riset_tidak_ikut(db):
+    _, task_setuju = buat_task(db, "a@x.com")
+    _, task_belum = buat_task(db, "b@x.com", setuju=False)
+    sesi(db, task_setuju, dt(6, 9), JADWAL_SELESAI)
+    sesi(db, task_belum, dt(6, 10), JADWAL_SELESAI)
+
+    baris = baris_dataset(db, SAMPAI)
+
+    assert [(b["user"], b["id_sesi"]) for b in baris] == [("u01", 1)]
 
 
 def test_mood_hanya_bila_diisi_sebelum_sesi_mulai(db):

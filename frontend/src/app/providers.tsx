@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import BannerServerBangun from "../components/BannerServerBangun";
 import { ApiError } from "../lib/api/client";
 import { AuthProvider } from "../context/AuthContext";
 
@@ -31,6 +32,7 @@ export default function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <BannerServerBangun />
       <AuthProvider>{children}</AuthProvider>
     </QueryClientProvider>
   );

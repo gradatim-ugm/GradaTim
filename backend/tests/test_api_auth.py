@@ -1,12 +1,16 @@
-"""Tes API auth: /api/v1/auth/register, /login, /me (FR-1)."""
+"""Tes API auth: /api/v1/auth/register, /login, /me, /persetujuan (FR-1)."""
+
+from datetime import datetime
 
 from sqlalchemy import select
 
+from app.core import waktu
 from app.models.user import User
 
 REGISTER = "/api/v1/auth/register"
 LOGIN = "/api/v1/auth/login"
 ME = "/api/v1/auth/me"
+PERSETUJUAN = "/api/v1/auth/persetujuan"
 
 
 def _register(client, email="budi@contoh.com", password="rahasia123", nama="Budi"):
@@ -23,7 +27,8 @@ def test_register_berhasil_tanpa_field_password(client, db):
     r = _register(client)
     assert r.status_code == 201
     body = r.json()
-    assert set(body) == {"id_user", "nama", "email"}
+    assert set(body) == {"id_user", "nama", "email", "persetujuan_riset_pada"}
+    assert body["persetujuan_riset_pada"] is None  # user baru belum menyetujui riset
     assert body["nama"] == "Budi"
     assert body["email"] == "budi@contoh.com"
     # password tersimpan sebagai hash bcrypt, bukan plaintext
@@ -132,3 +137,28 @@ def test_auth_headers_membuat_dua_user_berbeda(client, auth_headers):
     a = client.get(ME, headers=auth_headers()).json()
     b = client.get(ME, headers=auth_headers()).json()
     assert a["id_user"] != b["id_user"]
+
+
+# ---------- persetujuan riset ----------
+
+def test_persetujuan_mengisi_waktu_dan_terlihat_di_me(client, auth_headers, monkeypatch):
+    monkeypatch.setattr(waktu, "sekarang", lambda: datetime(2026, 10, 5, 9, 30))
+    headers = auth_headers()
+    r = client.post(PERSETUJUAN, headers=headers)
+    assert r.status_code == 200
+    assert r.json()["persetujuan_riset_pada"] == "2026-10-05T09:30:00"
+    assert client.get(ME, headers=headers).json()["persetujuan_riset_pada"] == "2026-10-05T09:30:00"
+
+
+def test_persetujuan_idempoten_waktu_pertama_dipertahankan(client, auth_headers, monkeypatch):
+    headers = auth_headers()
+    monkeypatch.setattr(waktu, "sekarang", lambda: datetime(2026, 10, 5, 9, 30))
+    client.post(PERSETUJUAN, headers=headers)
+    monkeypatch.setattr(waktu, "sekarang", lambda: datetime(2026, 10, 6, 20, 0))
+    r = client.post(PERSETUJUAN, headers=headers)
+    assert r.status_code == 200
+    assert r.json()["persetujuan_riset_pada"] == "2026-10-05T09:30:00"
+
+
+def test_persetujuan_tanpa_token_401(client):
+    assert client.post(PERSETUJUAN).status_code == 401

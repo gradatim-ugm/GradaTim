@@ -32,6 +32,8 @@ type AuthContextType = {
   keluarManual: boolean;
   login: (payload: UserLogin) => Promise<void>;
   register: (payload: UserCreate) => Promise<void>;
+  /** Setujui pemakaian data untuk riset (halaman /persetujuan); memperbarui `user`. */
+  setujuiRiset: () => Promise<void>;
   logout: () => void;
   retry: () => void;
 };
@@ -103,6 +105,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [login]
   );
 
+  const setujuiRiset = useCallback(async () => {
+    try {
+      setUser(await authApi.setujuiRiset());
+    } catch (error) {
+      throw toApiError(error);
+    }
+  }, []);
+
   const logout = useCallback(() => {
     clearToken();
     queryClient.clear();
@@ -119,10 +129,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       keluarManual,
       login,
       register,
+      setujuiRiset,
       logout,
       retry: () => void muatUser(),
     }),
-    [status, user, errorMessage, keluarManual, login, register, logout, muatUser]
+    [status, user, errorMessage, keluarManual, login, register, setujuiRiset, logout, muatUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

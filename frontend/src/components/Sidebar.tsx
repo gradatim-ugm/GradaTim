@@ -24,7 +24,8 @@ const menuItems = [
   { label: "Pengaturan", href: "/settings", icon: Settings },
 ];
 
-export default function Sidebar() {
+/** `jumlahPerluKonfirmasi` ditampilkan sebagai badge di menu Kalender (tempat konfirmasi sesi). */
+export default function Sidebar({ jumlahPerluKonfirmasi = 0 }: { jumlahPerluKonfirmasi?: number }) {
   const pathname = usePathname();
   // Redirect ke /login dilakukan DashboardLayout begitu status menjadi unauthenticated.
   const { logout } = useAuth();
@@ -43,6 +44,7 @@ export default function Sidebar() {
         {menuItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
+          const badge = item.href === "/calendar" ? jumlahPerluKonfirmasi : 0;
 
           return (
             <Link
@@ -56,6 +58,15 @@ export default function Sidebar() {
             >
               <Icon size={15} />
               {item.label}
+              {badge > 0 && (
+                <span
+                  aria-label={`${badge} sesi perlu dikonfirmasi`}
+                  title={`${badge} sesi perlu dikonfirmasi`}
+                  className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C9822B] px-1 text-[10px] font-semibold text-white"
+                >
+                  {badge}
+                </span>
+              )}
             </Link>
           );
         })}

@@ -6,7 +6,7 @@ import { Check, MoveRight, Undo2, X } from "lucide-react";
 
 import type { SesiRead } from "../../lib/api/types";
 import { LABEL_STATUS_SESI } from "../../lib/label";
-import { aksiSesi } from "../../lib/sesi";
+import { SISA_JAM_PERINGATAN, aksiSesi, sisaJamKonfirmasi } from "../../lib/sesi";
 import { formatRentangJam, formatTanggal } from "../../lib/waktu";
 import { useUbahSesi } from "./hooks";
 import PindahSesiModal from "./PindahSesiModal";
@@ -50,6 +50,7 @@ export default function SesiCard({
   const ubah = useUbahSesi();
   const [pindah, setPindah] = useState(false);
   const aksi = aksiSesi(sesi, sekarang);
+  const sisaJam = sisaJamKonfirmasi(sesi, sekarang);
 
   function konfirmasi(status: "selesai" | "dilewati" | "terjadwal") {
     if (
@@ -73,6 +74,11 @@ export default function SesiCard({
             {formatRentangJam(sesi.waktu_mulai, sesi.waktu_selesai)}
             {sesi.dipindah && " · dipindah"}
           </p>
+          {sisaJam !== null && sisaJam <= SISA_JAM_PERINGATAN && (
+            <p className="mt-0.5 text-xs font-semibold text-[#8A3B2E]">
+              Batas konfirmasi {sisaJam} jam lagi
+            </p>
+          )}
         </div>
         <span className="shrink-0 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-medium">
           {labelKeadaan(sesi, sekarang)}

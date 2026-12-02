@@ -15,3 +15,9 @@ export async function me(): Promise<UserRead> {
   const { data } = await api.get<UserRead>("/auth/me");
   return data;
 }
+
+/** Setujui pemakaian data untuk riset. Idempoten: waktu persetujuan pertama dipertahankan. */
+export async function setujuiRiset(): Promise<UserRead> {
+  const { data } = await api.post<UserRead>("/auth/persetujuan");
+  return data;
+}

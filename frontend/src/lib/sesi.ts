@@ -92,3 +92,17 @@ export function sesiPerluKonfirmasi<T extends Pick<SesiRead, "status" | "waktu_m
     .filter((s) => aksiSesi(s, sekarang).perluKonfirmasi)
     .sort((a, b) => a.waktu_mulai.localeCompare(b.waktu_mulai));
 }
+
+/** Di bawah batas ini, sisa waktu konfirmasi ditampilkan di kartu sesi. */
+export const SISA_JAM_PERINGATAN = 12;
+
+/**
+ * Sisa jam (dibulatkan ke atas) sebelum batas konfirmasi 48 jam habis, untuk sesi yang sudah
+ * berakhir dan masih perlu dikonfirmasi; null bila tidak relevan (belum berakhir / tidak perlu).
+ */
+export function sisaJamKonfirmasi(sesi: SesiWaktu, sekarang: Date): number | null {
+  const aksi = aksiSesi(sesi, sekarang);
+  if (!aksi.perluKonfirmasi || aksi.berlangsung) return null;
+  const batas = parseWib(sesi.waktu_selesai).getTime() + KONFIRMASI_BATAS_JAM * 3600_000;
+  return Math.max(1, Math.ceil((batas - sekarang.getTime()) / 3600_000));
+}
