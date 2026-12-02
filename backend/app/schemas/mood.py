@@ -51,6 +51,7 @@ class TaskRekomendasi(BaseModel):
     tingkat_impact: Optional[str]
     deadline: Optional[datetime]
     sesi: list[SesiHariIni]  # sesi `terjadwal` task ini hari ini
+    peluang: Optional[float] = None  # peluang dikerjakan hari ini dari model personalisasi; null tanpa model
 
 
 class RekomendasiRead(BaseModel):

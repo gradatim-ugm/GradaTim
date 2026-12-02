@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     # 0 = mati (default: tes & produksi). Dogfooding: 0.2, peserta diberi tahu secara umum.
     EKSPLORASI_RASIO: float = Field(0.0, ge=0.0, le=1.0)
 
+    # Folder model personalisasi (model_A.json = penjadwal, model_B.json = rekomendasi hari ini), hasil
+    # `python -m ai_model.personalisasi.evaluasi ... --simpan-model <folder>`. Kosong / file tidak ada =
+    # aplikasi memakai heuristik seperti biasa. Model dari data tiruan ditolak kecuali IZINKAN_MODEL_TIRUAN.
+    MODEL_PERSONALISASI_DIR: str = ""
+    IZINKAN_MODEL_TIRUAN: bool = False
+
     # Origin frontend yang boleh memanggil API langsung dari browser (CORS), dipisah koma.
     # Contoh: "https://gradatim.vercel.app,http://localhost:3000". Kosong = CORS mati
     # (frontend lewat proxy Next.js / satu domain di balik reverse proxy).

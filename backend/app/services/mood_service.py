@@ -1,8 +1,11 @@
 """Rekomendasi task hari ini sesuai mood (FR-7, D7)
 
 Kandidat = task yang punya sesi `terjadwal` hari ini. `ai_service.recommend_tasks` memilih yang cocok
-dengan kapasitas mood; sisanya disarankan ditunda. Menunda **tidak** dilakukan di sini — user yang
-memutuskan, lalu frontend mengirim daftarnya ke `POST /jadwal/susun-ulang {ditunda}` (FR-11).
+dengan kapasitas mood; sisanya disarankan ditunda. Bila model personalisasi varian B tersedia
+(personalisasi_service), peluang tiap task dikerjakan hari ini ikut menaikkan skornya.
+
+Menunda **tidak** dilakukan di sini — user yang memutuskan, lalu frontend mengirim daftarnya ke
+`POST /jadwal/susun-ulang {ditunda}` (FR-11).
 """
 
 from dataclasses import dataclass, field
@@ -11,10 +14,11 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
+from app.core import waktu
 from app.core.status import JADWAL_TERJADWAL, TASK_DONE
 from app.models import JadwalTask, Task, User
 from app.schemas.mood import MoodAssessment
-from app.services import ai_service
+from app.services import ai_service, personalisasi_service
 from app.services.jadwal_service import prasyarat_task, sesi_user
 
 
@@ -22,6 +26,7 @@ from app.services.jadwal_service import prasyarat_task, sesi_user
 class TaskHariIni:
     task: Task
     sesi: list[JadwalTask] = field(default_factory=list)  # sesi `terjadwal` hari ini, urut waktu
+    peluang: float | None = None  # peluang dikerjakan hari ini (model personalisasi B); None tanpa model
 
 
 @dataclass
@@ -51,6 +56,12 @@ def rekomendasi_hari_ini(db: DbSession, user: User, mood: MoodAssessment, hari: 
     if not kandidat:
         return RekomendasiHariIni()
 
+    peluang = personalisasi_service.peluang_task_hari_ini(
+        db, user, {n: item.sesi for n, item in kandidat.items()}, hari, waktu.sekarang())
+    if peluang is not None:
+        for n, item in kandidat.items():
+            item.peluang = peluang.get(n)
+
     prasyarat = prasyarat_task(db, list(kandidat))
     selesai = _task_selesai(db, {p for ps in prasyarat.values() for p in ps})
     tasks = [
@@ -61,6 +72,8 @@ def rekomendasi_hari_ini(db: DbSession, user: User, mood: MoodAssessment, hari: 
             "day_number": _hari_ke(item.task.deadline, hari),
             # prasyarat yang belum selesai & tidak dijadwalkan hari ini membuat task tidak bisa dipilih
             "depends_on": [p for p in prasyarat.get(id_task, ()) if p not in selesai],
+            # tanpa snapshot fitur → peluang netral 0,5 agar tidak kalah hanya karena datanya tidak ada
+            **({"peluang": item.peluang if item.peluang is not None else 0.5} if peluang is not None else {}),
         }
         for id_task, item in kandidat.items()
     ]

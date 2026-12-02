@@ -107,6 +107,9 @@ def predict_capacity(mood_answers: List[int]) -> Dict[str, Any]:
 
 
 URGENCY_WEIGHT = 2.0
+# Bobot peluang dari model personalisasi varian B (0–1) bila tersedia — maks 4 poin, setara urgensi
+# "1–2 hari lagi". Tanpa model, task tidak punya field `peluang` dan skornya sama seperti dulu.
+PELUANG_WEIGHT = 4.0
 
 
 def urgency_score(day_number: Optional[int], today_day: int) -> int:
@@ -142,6 +145,7 @@ def filter_tasks_by_capacity(
             day_number: hari jadwal task (untuk urgensi)
             task_number + depends_on: prasyarat antar task
             status: "done" → dianggap sudah selesai, tidak direkomendasikan lagi
+            peluang: peluang task dikerjakan hari ini dari model personalisasi (opsional, 0–1)
         capacity_level: "LOW", "MEDIUM", atau "HIGH"
         max_tasks: Jumlah maksimal task yang direkomendasikan
         today_day: Hari ke berapa sekarang (hari ke-1 = hari goal dibuat)
@@ -168,7 +172,8 @@ def filter_tasks_by_capacity(
             return impact + effort
 
     def score_task(task: Dict) -> float:
-        return mood_fit(task) + URGENCY_WEIGHT * urgency_score(task.get("day_number"), today_day)
+        return (mood_fit(task) + URGENCY_WEIGHT * urgency_score(task.get("day_number"), today_day)
+                + PELUANG_WEIGHT * task.get("peluang", 0.0))
 
     done = {t.get("task_number") for t in tasks if t.get("status") == "done"}
     remaining = [t for t in tasks if t.get("status") != "done"]

@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 from app.core.status import JADWAL_DILEWATI, JADWAL_SELESAI, JADWAL_TERJADWAL, JADWAL_TIDAK_DIKETAHUI
 from app.models import Goal, JadwalTask, Milestone, MoodQuestionnaire, QuestionnaireAnswer, Task, User
-from app.services.dataset_service import KOLOM, KOLOM_FITUR, baris_dataset, ringkasan
+from app.services.dataset_service import KOLOM, KOLOM_FITUR, baris_dataset, ringkasan, teks_ringkasan
 
 SAMPAI = datetime(2026, 10, 8, 12)  # Kamis 12:00
 
@@ -150,3 +150,13 @@ def test_dataset_kosong(db):
     assert baris_dataset(db, SAMPAI) == []
     r = ringkasan([])
     assert r["sesi_berakhir"] == 0 and r["tingkat_konfirmasi_persen"] is None and r["per_user"] == {}
+
+
+def test_teks_ringkasan():
+    teks = teks_ringkasan(ringkasan([
+        {"user": "u01", "label": 1, "eksplorasi": 1, "dipindah": 0, "fitur_versi": 1, "mood_diisi": 1},
+        {"user": "u01", "label": None, "eksplorasi": 0, "dipindah": 1, "fitur_versi": None, "mood_diisi": 0},
+    ]))
+    assert "selesai / dilewati : 1 / 0" in teks
+    assert "Tingkat konfirmasi   : 50.0%" in teks
+    assert "u01: 1 / 2 (50.0%)" in teks

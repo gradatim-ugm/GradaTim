@@ -77,6 +77,9 @@ ke `jadwal_task`.
   sama **menimpa** hasil lama. `GET /api/v1/mood/hari-ini` menghitung ulang hasil dari jawaban tersimpan.
 - Respons keduanya berisi `rekomendasi` (`app/services/mood_service.py`): task yang punya sesi `terjadwal`
   hari ini dibagi menjadi `direkomendasikan` dan `disarankan_ditunda` lewat `recommend_tasks()`.
+  Tiap task punya field opsional `peluang` (0–1): peluang dikerjakan hari ini dari model personalisasi
+  varian B; `null` bila model belum aktif (docs/AI.md §2 "Integrasi"). Frontend boleh menampilkannya
+  atau mengabaikannya.
   Pemetaan ke input `recommend_tasks()`:
 
   | Input `recommend_tasks()` | Sumber DB |

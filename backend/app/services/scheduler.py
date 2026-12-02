@@ -25,11 +25,19 @@ import random
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
-from typing import Iterable, Optional
+from typing import Callable, Iterable, Optional
 
 MIN_SESSION_MINUTES = 15  # sisa slot di bawah ini tidak dipakai (lihat §7 dokumen desain)
 DAILY_CAP_TOLERANCE = 1.2  # batas beban harian = rata-rata × toleransi (D5: merata, tidak dipenuhi)
 EXPLORE_STEP_MINUTES = 15  # posisi mulai acak untuk eksplorasi dipilih di kelipatan ini
+# Penempatan dengan model personalisasi (docs/AI.md §2 "Integrasi"): hanya posisi di SKOR_HORIZON_HARI hari
+# pertama yang punya posisi valid yang dinilai, dan slot paling awal hanya ditinggalkan bila peluang slot
+# terbaik lebih tinggi minimal SKOR_MARGIN — agar jadwal tidak bergeser jauh demi selisih kecil.
+SKOR_HORIZON_HARI = 2
+SKOR_MARGIN = 0.05
+
+# (task_number, mulai, menit) → peluang sesi dikerjakan (0–1)
+SkorSlot = Callable[[int, datetime, int], float]
 
 
 @dataclass(frozen=True)
@@ -210,6 +218,7 @@ class ScheduleResult:
     unscheduled: list[int] = field(default_factory=list)  # task_number yang tidak muat
     daily_cap_minutes: int = 0
     explored: list[int] = field(default_factory=list)  # task_number yang slotnya dipilih acak (eksplorasi)
+    scored: list[int] = field(default_factory=list)  # task_number yang slotnya dipilih model personalisasi
 
     def daily_load(self) -> dict[date, int]:
         load: dict[date, int] = defaultdict(int)
@@ -279,17 +288,15 @@ def _plan_task(
     return pieces if remaining == 0 else None
 
 
-def _plan_random(
+def _whole_positions(
     minutes: int,
     ready_at: datetime,
     free: list[Interval],
     load: dict[date, int],
     daily_cap: int,
-    rng: random.Random,
-) -> Optional[list[Interval]]:
-    """Eksplorasi (docs/AI.md §2): satu sesi utuh di posisi mulai acak — seragam di antara semua posisi
-    valid (kelipatan EXPLORE_STEP_MINUTES) yang tidak sebelum `ready_at`, muat di satu slot luang, dan
-    tidak melewati batas harian. None jika tidak ada posisi seperti itu."""
+) -> list[datetime]:
+    """Semua posisi mulai (kelipatan EXPLORE_STEP_MINUTES, urut waktu) untuk satu sesi utuh: tidak sebelum
+    `ready_at`, muat di satu slot luang, dan tidak melewati batas harian."""
     step = timedelta(minutes=EXPLORE_STEP_MINUTES)
     durasi = timedelta(minutes=minutes)
     candidates: list[datetime] = []
@@ -303,10 +310,48 @@ def _plan_random(
             if load.get(start.date(), 0) + minutes <= daily_cap:
                 candidates.append(start)
             start += step
+    return candidates
+
+
+def _plan_random(
+    minutes: int,
+    ready_at: datetime,
+    free: list[Interval],
+    load: dict[date, int],
+    daily_cap: int,
+    rng: random.Random,
+) -> Optional[list[Interval]]:
+    """Eksplorasi (docs/AI.md §2): satu sesi utuh di posisi mulai acak — seragam di antara semua posisi
+    valid (`_whole_positions`). None jika tidak ada posisi seperti itu."""
+    candidates = _whole_positions(minutes, ready_at, free, load, daily_cap)
     if not candidates:
         return None
     start = rng.choice(candidates)
-    return [Interval(start, start + durasi)]
+    return [Interval(start, start + timedelta(minutes=minutes))]
+
+
+def _plan_best(
+    task_number: int,
+    minutes: int,
+    ready_at: datetime,
+    free: list[Interval],
+    load: dict[date, int],
+    daily_cap: int,
+    skor_slot: SkorSlot,
+) -> Optional[list[Interval]]:
+    """Model personalisasi: satu sesi utuh di posisi berpeluang tertinggi di antara posisi valid pada
+    SKOR_HORIZON_HARI hari pertama. None (→ cara biasa) bila tidak ada posisi, atau posisi terbaik tidak
+    lebih baik minimal SKOR_MARGIN daripada posisi paling awal."""
+    candidates = _whole_positions(minutes, ready_at, free, load, daily_cap)
+    if not candidates:
+        return None
+    days = sorted({c.date() for c in candidates})[:SKOR_HORIZON_HARI]
+    candidates = [c for c in candidates if c.date() in days]
+    scores = [skor_slot(task_number, c, minutes) for c in candidates]
+    best = max(range(len(candidates)), key=lambda i: (scores[i], -i))  # seri → yang paling awal
+    if scores[best] - scores[0] < SKOR_MARGIN:
+        return None
+    return [Interval(candidates[best], candidates[best] + timedelta(minutes=minutes))]
 
 
 def _schedule_with_cap(
@@ -317,6 +362,8 @@ def _schedule_with_cap(
     existing_load: dict[date, int],
     explore: frozenset[int] = frozenset(),
     rng: Optional[random.Random] = None,
+    skor_slot: Optional[SkorSlot] = None,
+    scorable: frozenset[int] = frozenset(),
 ) -> ScheduleResult:
     free = list(slots)
     load: dict[date, int] = defaultdict(int, existing_load)
@@ -335,6 +382,10 @@ def _schedule_with_cap(
             pieces = _plan_random(task.minutes, ready_at, free, load, daily_cap, rng)
             if pieces is not None:
                 result.explored.append(task.task_number)
+        elif skor_slot is not None and task.task_number in scorable:
+            pieces = _plan_best(task.task_number, task.minutes, ready_at, free, load, daily_cap, skor_slot)
+            if pieces is not None:
+                result.scored.append(task.task_number)
         if pieces is None:  # bukan eksplorasi, atau tidak ada posisi acak yang muat utuh → cara biasa
             pieces = _plan_task(task.minutes, ready_at, free, load, daily_cap, min_session)
         if pieces is None:
@@ -357,9 +408,15 @@ def schedule_tasks(
     existing_load: Optional[dict[date, int]] = None,
     explore_rate: float = 0.0,
     rng: Optional[random.Random] = None,
+    skor_slot: Optional[SkorSlot] = None,
 ) -> ScheduleResult:
     """
     Tempatkan task ke slot luang (hasil free_slots) secara otomatis — FR-4.
+
+    skor_slot: peluang sesi dikerjakan dari model personalisasi (docs/AI.md §2). Bila diberikan, task
+        tanpa penerus yang tidak sedang dieksplorasi ditempatkan di posisi berpeluang tertinggi dalam
+        SKOR_HORIZON_HARI hari pertama (lihat `_plan_best`); batasan lain tetap. Hasilnya di `scored`.
+        None = slot paling awal seperti biasa.
 
     explore_rate: peluang tiap task ditempatkan di posisi acak, bukan slot paling awal (eksplorasi
         untuk data model personalisasi, docs/AI.md §2). Hanya task tanpa penerus di daftar ini
@@ -400,9 +457,11 @@ def schedule_tasks(
 
     explore: frozenset[int] = frozenset()
     seed = 0.0
+    has_successor = {d for t in ordered for d in t.depends_on}
+    # task dengan penerus tidak dipindah dari slot paling awal agar penerusnya tidak terdorong sampai tidak muat
+    scorable = frozenset(t.task_number for t in ordered if t.task_number not in has_successor)
     if explore_rate > 0:
         rng = rng or random.Random()
-        has_successor = {d for t in ordered for d in t.depends_on}
         explore = frozenset(
             t.task_number for t in ordered if t.task_number not in has_successor and rng.random() < explore_rate
         )
@@ -410,7 +469,8 @@ def schedule_tasks(
 
     while True:
         # sumber acak yang sama di tiap percobaan batas harian → pilihan posisi konsisten
-        result = _schedule_with_cap(ordered, slots, cap, min_session, existing_load, explore, random.Random(seed))
+        result = _schedule_with_cap(ordered, slots, cap, min_session, existing_load, explore, random.Random(seed),
+                                    skor_slot, scorable)
         if not result.unscheduled or cap >= max_day_free:
             break
         cap = min(max_day_free, cap + min_session)
