@@ -5,8 +5,10 @@ dikonfirmasi dan sesi eksplorasi) agar tingkat konfirmasi bisa dilaporkan; untuk
 baris yang `label`-nya terisi.
 """
 
+import csv
 from collections import defaultdict
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any, Optional
 
 from sqlalchemy import select
@@ -130,3 +132,29 @@ def ringkasan(baris: list[dict[str, Any]]) -> dict[str, Any]:
             for user, bs in sorted(per_user.items())
         },
     }
+
+
+def tulis_csv(baris: list[dict[str, Any]], keluaran: Path) -> None:
+    """Tulis baris dataset ke CSV dengan urutan kolom KOLOM (None → sel kosong)."""
+    with Path(keluaran).open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=KOLOM)
+        writer.writeheader()
+        writer.writerows(baris)
+
+
+def teks_ringkasan(r: dict[str, Any]) -> str:
+    """Ringkasan `ringkasan()` dalam bentuk teks yang dicetak skrip ekspor."""
+    baris = [
+        f"Sesi berakhir        : {r['sesi_berakhir']}",
+        f"  selesai / dilewati : {r['selesai']} / {r['dilewati']}",
+        f"  belum dikonfirmasi : {r['belum_dikonfirmasi']}",
+        f"Tingkat konfirmasi   : {r['tingkat_konfirmasi_persen']}%",
+        f"Sesi eksplorasi      : {r['eksplorasi']} ({r['eksplorasi_persen']}%)",
+        f"Sesi dipindah        : {r['dipindah']}",
+        f"Tanpa snapshot fitur : {r['tanpa_snapshot']}",
+        f"Sesi dengan mood     : {r['dengan_mood_persen']}%",
+        "Per user (terkonfirmasi / sesi berakhir):",
+    ]
+    for user, u in r["per_user"].items():
+        baris.append(f"  {user}: {u['terkonfirmasi']} / {u['sesi_berakhir']} ({u['tingkat_konfirmasi_persen']}%)")
+    return "\n".join(baris)
