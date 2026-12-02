@@ -8,21 +8,19 @@ import DashboardLayout from "../components/DashboardLayout";
 import UserAvatar from "../components/UserAvatar";
 import KotakPerluKonfirmasi from "../components/jadwal/KotakPerluKonfirmasi";
 import SesiCard from "../components/jadwal/SesiCard";
-import { useSekarang } from "../components/jadwal/hooks";
+import { useSekarang, useSesiPerluKonfirmasi } from "../components/jadwal/hooks";
 import BannerMood from "../components/mood/BannerMood";
 import { errorBoxClass } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { useGoals, useJadwalMinggu, useMoodHariIni, useTasks } from "../lib/api/queries";
 import type { GoalRead } from "../lib/api/types";
-import { ringkasanPerHari, sesiBerikutnyaHariIni, sesiPadaTanggal, sesiPerluKonfirmasi } from "../lib/sesi";
+import { ringkasanPerHari, sesiBerikutnyaHariIni, sesiPadaTanggal } from "../lib/sesi";
 import {
   NAMA_HARI,
   awalMinggu,
   formatTanggal,
-  hariDalamMinggu,
   hariIniWib,
   hariSeminggu,
-  tambahHari,
   tanggalDari,
 } from "../lib/waktu";
 import { selisihHari } from "../lib/kalender";
@@ -59,18 +57,12 @@ export default function Home() {
   const [cari, setCari] = useState("");
 
   const jadwal = useJadwalMinggu(senin);
-  // jendela konfirmasi 48 jam bisa melewati batas minggu: Senin/Selasa ikut cek minggu lalu
-  const butuhMingguLalu = hariDalamMinggu(hariIni) <= 1;
-  const jadwalLalu = useJadwalMinggu(tambahHari(senin, -7), butuhMingguLalu);
+  const perluKonfirmasi = useSesiPerluKonfirmasi(sekarang).sesi;
   const tasks = useTasks();
   const goals = useGoals();
   const mood = useMoodHariIni();
 
   const sesiMingguIni = jadwal.data?.sesi ?? [];
-  const perluKonfirmasi = sesiPerluKonfirmasi(
-    [...(butuhMingguLalu ? jadwalLalu.data?.sesi ?? [] : []), ...sesiMingguIni],
-    sekarang
-  );
 
   const kataKunci = cari.trim().toLowerCase();
   const cocok = (teks: string) => !kataKunci || teks.toLowerCase().includes(kataKunci);
