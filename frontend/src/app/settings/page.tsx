@@ -1,4 +1,6 @@
-"use client";
+﻿"use client";
+
+import BrandLogo from "../../components/BrandLogo";
 
 import Link from "next/link";
 import {
@@ -352,7 +354,7 @@ export default function SettingsPage() {
 
             <div className="mt-5 rounded-xl bg-[#F3EADD] p-5">
               <p className="text-xl font-bold text-[#506851]">
-                ✦ GradaTim
+                <BrandLogo className="text-xl" />
               </p>
 
               <p className="mt-3 text-sm leading-relaxed text-[#64675E]">

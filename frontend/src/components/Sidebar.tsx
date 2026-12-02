@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -14,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 
+import BrandLogo from "./BrandLogo";
 import { useAuth } from "../context/AuthContext";
 
 const menuItems = [
@@ -84,13 +84,8 @@ export default function Sidebar({
       >
         {/* LOGO AND CLOSE BUTTON */}
         <div className="mb-9 flex items-center justify-between gap-3">
-          <Link
-            href="/"
-            onClick={onClose}
-            className="flex items-center gap-1 text-xl font-bold tracking-tight text-[#506851]"
-          >
-            <span className="text-2xl">✦</span>
-            GradaTim
+          <Link href="/" onClick={onClose}>
+            <BrandLogo className="text-xl" />
           </Link>
 
           <button
