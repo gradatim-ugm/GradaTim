@@ -109,7 +109,7 @@ Jika ada error:
 | Request ke `/api/v1/...` di domain Vercel (404) | `NEXT_PUBLIC_API_BASE_URL` belum diisi saat build → isi lalu Redeploy |
 | Render log: `password authentication failed` | `DATABASE_URL` salah salin |
 | Decompose gagal 502/503 | `LLM_API_KEY` kosong/salah atau kuota Gemini habis |
-| Login lama sekali sekali-sekali | backend sedang bangun dari tidur → cek pinger |
+| Muncul banner "Server sedang bangun..." / login lama sekali-sekali | backend sedang bangun dari tidur → cek pinger |
 
 ---
 

@@ -1,22 +1,44 @@
-import axios, { AxiosError } from "axios";
+import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import { clearToken, getToken } from "../token";
+import { pantauRequest } from "./serverBangun";
 
 // "/api/v1" = lewat proxy Next.js (next.config.ts); atau URL backend langsung bila CORS sudah aktif.
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";
 
+/**
+ * /health backend untuk membangunkan server (lib/api/serverBangun.ts). Hanya bila BASE_URL berupa
+ * URL penuh (produksi: Render); lewat proxy dev, /health tidak diteruskan dan backend lokal tidak tidur.
+ */
+export const URL_HEALTH = /^https?:\/\//.test(BASE_URL)
+  ? `${BASE_URL.replace(/\/api\/v1\/?$/, "")}/health`
+  : null;
+
 export const api = axios.create({
   baseURL: BASE_URL,
-  timeout: 30_000,
+  // Bangun dari tidur (Render free) bisa ±30–60 dtk; 30 dtk membuat request pertama gagal timeout.
+  timeout: 90_000,
 });
 
 // Decompose & rinci minggu memanggil LLM: timeout 90 dtk × retry di backend → bisa beberapa menit.
 export const TIMEOUT_AI = 6 * 60_000;
 
+// Pemantau request lambat per request; request AI memang lama, jadi tidak dipantau.
+const selesaiPantau = new WeakMap<InternalAxiosRequestConfig, () => void>();
+
+function akhiriPantau(config: InternalAxiosRequestConfig | undefined) {
+  if (!config) return;
+  selesaiPantau.get(config)?.();
+  selesaiPantau.delete(config);
+}
+
 api.interceptors.request.use((config) => {
   const token = getToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  }
+  if (config.timeout !== TIMEOUT_AI) {
+    selesaiPantau.set(config, pantauRequest());
   }
   return config;
 });
@@ -27,8 +49,12 @@ const JALUR_AUTH = ["/auth/login", "/auth/register"];
 const HALAMAN_PUBLIK = ["/login", "/register"];
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    akhiriPantau(response.config);
+    return response;
+  },
   (error: AxiosError) => {
+    akhiriPantau(error.config);
     const url = error.config?.url ?? "";
     if (
       error.response?.status === 401 &&
