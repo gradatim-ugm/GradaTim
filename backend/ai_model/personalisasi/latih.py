@@ -35,27 +35,13 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from ai_model.mood_predictor import URGENCY_WEIGHT, urgency_score
-from app.services.dataset_service import KOLOM_MOOD
+from ai_model.personalisasi.fitur import FITUR_A, FITUR_B, FITUR_MOOD, fitur_turunan, riwayat_panjang
 
 VARIAN = ("A", "B")
 MODEL = ("logistik", "gradient_boosting")
 BASELINE = ("rata_rata_user", "heuristik")
 
-# fitur turunan dihitung per baris tanpa melihat baris lain → aman dari kebocoran
-FITUR_A = [
-    "jam_mulai", "jam_sin", "jam_cos", "hari", "akhir_pekan", "durasi_menit", "jam_sebelum_mulai",
-    "effort_angka", "impact_angka", "effort_berat_malam", "durasi_estimasi_task",
-    "sisa_hari_deadline", "deadline_kosong", "urutan_sesi_hari_itu", "jumlah_sesi_hari_itu",
-    "riwayat_selesai", "riwayat_dilewati", "tingkat_selesai_riwayat", "riwayat_kosong",
-    # riwayat panjang per user (lihat tambah_riwayat_user) — sumber utama aspek "personal"
-    "tingkat_user", "n_riwayat_user", "tingkat_jam_serupa", "n_jam_serupa",
-]
-FITUR_MOOD = [*KOLOM_MOOD, "mood_total", "mood_diisi"]
-FITUR_B = FITUR_A + FITUR_MOOD
-_LEVEL = {"low": 1, "medium": 2, "high": 3}
 _KAPASITAS_DEFAULT = "MEDIUM"  # varian A: mood belum diketahui saat menjadwalkan
-JAM_SERUPA = 2.0  # sesi lain dianggap "jam serupa" bila jam mulainya berselisih ≤ 2 jam
-PRIOR_N = 4       # penghalusan: tingkat = (selesai + PRIOR_N·0,5) / (n + PRIOR_N), agar user baru tidak ekstrem
 
 
 def muat_csv(path: Path | str) -> pd.DataFrame:
@@ -63,68 +49,50 @@ def muat_csv(path: Path | str) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
-def _tingkat_halus(selesai: int, n: int) -> float:
-    return (selesai + PRIOR_N * 0.5) / (n + PRIOR_N)
-
-
 def tambah_riwayat_user(df: pd.DataFrame) -> pd.DataFrame:
-    """Fitur riwayat panjang per user, dihitung dari baris dataset lain milik user yang sama.
+    """Fitur riwayat panjang per user (`fitur.riwayat_panjang`), dihitung dari baris dataset lain milik
+    user yang sama.
 
     Hanya sesi berlabel yang **sudah berakhir sebelum snapshot** sesi ini (snapshot = mulai −
     `jam_sebelum_mulai`) yang dihitung, jadi tidak ada informasi masa depan. Berbeda dengan
-    `tingkat_selesai_riwayat` (7 hari), ini memakai seluruh riwayat dan membedakan jam:
-    - tingkat_user / n_riwayat_user: tingkat selesai user (dihaluskan) dan jumlah sesi pembentuknya
-    - tingkat_jam_serupa / n_jam_serupa: sama, hanya sesi yang jam mulainya berselisih ≤ JAM_SERUPA
+    `tingkat_selesai_riwayat` (7 hari), ini memakai seluruh riwayat dan membedakan jam.
 
     Asumsi: label sesi lampau dianggap sudah diketahui saat snapshot. Di aplikasi, konfirmasi bisa
-    datang sampai 48 jam setelah sesi, jadi saat dipakai di penjadwal (T4) fitur dihitung dari status
-    di database pada saat itu — sedikit lebih sedikit informasinya daripada di data latih.
+    datang sampai 48 jam setelah sesi, jadi saat dipakai (personalisasi_service) fitur dihitung dari
+    status di database pada saat itu — sedikit lebih sedikit informasinya daripada di data latih.
     """
     d = df.copy()
     mulai = pd.to_datetime(d["tanggal"]) + pd.to_timedelta(d["jam_mulai"], unit="h")
-    selesai_sesi = mulai + pd.to_timedelta(d["durasi_menit"], unit="m")
-    snapshot = mulai - pd.to_timedelta(d["jam_sebelum_mulai"].fillna(0), unit="h")
-    kolom = {k: np.full(len(d), np.nan) for k in ("tingkat_user", "n_riwayat_user",
-                                                  "tingkat_jam_serupa", "n_jam_serupa")}
+    selesai_sesi = (mulai + pd.to_timedelta(d["durasi_menit"], unit="m")).to_numpy()
+    snapshot = (mulai - pd.to_timedelta(d["jam_sebelum_mulai"].fillna(0), unit="h")).to_numpy()
+    jam = d["jam_mulai"].to_numpy(dtype=float)
+    label = d["label"].to_numpy(dtype=float)
+    kolom: dict[str, list] = {k: [None] * len(d) for k in
+                              ("tingkat_user", "n_riwayat_user", "tingkat_jam_serupa", "n_jam_serupa")}
     for _, idx in d.groupby("user").indices.items():
-        berlabel = idx[d["label"].to_numpy()[idx] == d["label"].to_numpy()[idx]]  # buang NaN
-        akhir_l = selesai_sesi.to_numpy()[berlabel]
-        jam_l = d["jam_mulai"].to_numpy()[berlabel]
-        label_l = d["label"].to_numpy()[berlabel]
+        berlabel = [j for j in idx if not np.isnan(label[j])]
         for i in idx:
-            lampau = akhir_l <= snapshot.iloc[i]
-            serupa = lampau & (np.abs(jam_l - d["jam_mulai"].iat[i]) <= JAM_SERUPA)
-            n, n_s = int(lampau.sum()), int(serupa.sum())
-            kolom["n_riwayat_user"][i] = n
-            kolom["tingkat_user"][i] = _tingkat_halus(int(label_l[lampau].sum()), n)
-            kolom["n_jam_serupa"][i] = n_s
-            kolom["tingkat_jam_serupa"][i] = _tingkat_halus(int(label_l[serupa].sum()), n_s)
+            lampau = [(jam[j], int(label[j])) for j in berlabel if selesai_sesi[j] <= snapshot[i]]
+            for k, v in riwayat_panjang(lampau, jam[i]).items():
+                kolom[k][i] = v
     for k, v in kolom.items():
         d[k] = v
     return d
 
 
 def siapkan(df: pd.DataFrame) -> pd.DataFrame:
-    """Baris layak latih (berlabel + punya snapshot) beserta fitur turunannya.
+    """Baris layak latih (berlabel + punya snapshot) beserta fitur turunannya (`fitur.fitur_turunan`).
 
     Riwayat per user dihitung dari dataset utuh (termasuk minggu uji) sebelum difilter; ini sah karena
     tiap baris hanya melihat sesi yang sudah berakhir sebelum snapshot-nya sendiri.
     """
     d = tambah_riwayat_user(df)
-    d = d[d["label"].notna() & d["fitur_versi"].notna()].copy()
+    d = d[d["label"].notna() & d["fitur_versi"].notna()].copy().reset_index(drop=True)
     d["label"] = d["label"].astype(int)
-    sudut = 2 * math.pi * d["jam_mulai"] / 24
-    d["jam_sin"] = np.sin(sudut)
-    d["jam_cos"] = np.cos(sudut)
-    d["akhir_pekan"] = (d["hari"] >= 5).astype(int)
-    d["effort_angka"] = d["effort"].map(_LEVEL)
-    d["impact_angka"] = d["impact"].map(_LEVEL)
-    # hipotesis utama docs/AI.md §2: task berat di malam hari sering dilewati (interaksi untuk model linear)
-    d["effort_berat_malam"] = ((d["effort"] == "high") & (d["jam_mulai"] >= 21)).astype(int)
-    d["deadline_kosong"] = d["sisa_hari_deadline"].isna().astype(int)
-    d["riwayat_kosong"] = d["tingkat_selesai_riwayat"].isna().astype(int)
-    d["mood_total"] = d[KOLOM_MOOD].sum(axis=1, min_count=5)
-    return d.reset_index(drop=True)
+    turunan = pd.DataFrame([fitur_turunan(b) for b in d.to_dict("records")], index=d.index)
+    for k in turunan.columns:
+        d[k] = pd.to_numeric(turunan[k], errors="coerce")
+    return d
 
 
 def bagi_waktu(d: pd.DataFrame, minggu_uji: int = 1) -> tuple[pd.DataFrame, pd.DataFrame]:

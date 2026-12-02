@@ -15,11 +15,15 @@ cenderung terlalu sempit. Ini dinyatakan sebagai keterbatasan di laporan.
 Jalankan dari folder backend:
     .\\venv\\Scripts\\python.exe -m ai_model.personalisasi.evaluasi --data dataset.csv --keluaran laporan_model
     (tambahkan --tiruan bila datanya dari sintetis.py)
+
+Simpan model untuk aplikasi (hanya varian yang layak; lihat artefak.py):
+    ... --simpan-model ai_model/personalisasi/model
 """
 
 import argparse
 import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -32,7 +36,10 @@ import pandas as pd  # noqa: E402
 from sklearn.calibration import calibration_curve  # noqa: E402
 from sklearn.metrics import f1_score  # noqa: E402
 
-from ai_model.personalisasi.latih import BASELINE, MODEL, VARIAN, HasilVarian, latih_semua, muat_csv  # noqa: E402
+from ai_model.personalisasi.artefak import dari_pipeline, simpan  # noqa: E402
+from ai_model.personalisasi.latih import (  # noqa: E402
+    BASELINE, MODEL, VARIAN, HasilVarian, buat_model, latih_semua, muat_csv, siapkan,
+)
 
 N_BOOTSTRAP = 1000
 METRIK = ("roc_auc", "f1", "brier", "log_loss")
@@ -263,6 +270,27 @@ def tulis_laporan(laporan: dict[str, Any], hasil: dict[str, HasilVarian], keluar
     (keluaran / "ringkasan.md").write_text(ringkasan_md(laporan, tiruan), encoding="utf-8")
 
 
+def simpan_model_final(df: pd.DataFrame, laporan: dict[str, Any], folder: Path, tiruan: bool = False,
+                       paksa: bool = False) -> dict[str, tuple[Optional[Path], str]]:
+    """Latih ulang logistic regression di SELURUH data berlabel (latih + uji) lalu simpan artefaknya,
+    hanya untuk varian yang logistiknya terbukti mengalahkan kedua baseline (kecuali `paksa`)."""
+    d = siapkan(df)
+    hasil: dict[str, tuple[Optional[Path], str]] = {}
+    for v in VARIAN:
+        layak = laporan["varian"][v]["mengalahkan_kedua_baseline"]["logistik"]
+        if not layak and not paksa:
+            hasil[v] = (None, "logistik belum terbukti mengalahkan kedua baseline")
+            continue
+        model = buat_model("logistik", v).fit(d, d["label"])
+        artefak = dari_pipeline(
+            model, v, n_latih=len(d), dilatih_pada=datetime.now().isoformat(timespec="seconds"),
+            data_tiruan=tiruan,
+            catatan="" if layak else "DIPAKSA: belum terbukti mengalahkan baseline — hanya untuk uji coba",
+        )
+        hasil[v] = (simpan(artefak, folder), "layak" if layak else "dipaksa")
+    return hasil
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -272,10 +300,17 @@ def main() -> None:
     parser.add_argument("--bootstrap", type=int, default=N_BOOTSTRAP)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--tiruan", action="store_true", help="tandai laporan sebagai hasil data tiruan")
+    parser.add_argument("--simpan-model", type=Path, default=None,
+                        help="folder model_A.json/model_B.json untuk aplikasi (hanya varian yang layak)")
+    parser.add_argument("--paksa", action="store_true", help="simpan model walaupun belum layak (uji coba)")
     args = parser.parse_args()
 
-    laporan, hasil = evaluasi(muat_csv(args.data), args.minggu_uji, args.bootstrap, args.seed)
+    df = muat_csv(args.data)
+    laporan, hasil = evaluasi(df, args.minggu_uji, args.bootstrap, args.seed)
     tulis_laporan(laporan, hasil, args.keluaran, args.tiruan)
+    if args.simpan_model is not None:
+        for v, (path, alasan) in simpan_model_final(df, laporan, args.simpan_model, args.tiruan, args.paksa).items():
+            print(f"Model varian {v}: {path.resolve() if path else 'TIDAK disimpan'} ({alasan})")
     for v in VARIAN:
         r = laporan["varian"][v]
         print(f"Varian {v}: model terbaik {r['model_terbaik']} "

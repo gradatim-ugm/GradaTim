@@ -260,6 +260,10 @@ def jadwalkan_goal(
         tunggu = [selesai_luar[d] for d in deps.get(id_task, ()) if d in selesai_luar]
         return max(tunggu) if tunggu else None
 
+    # model personalisasi varian A (None = slot paling awal seperti biasa); import lokal: modul itu memakai jadwal_service
+    from app.services.personalisasi_service import skor_slot_penjadwal
+    skor = skor_slot_penjadwal(db, user, tasks, sekarang, [s.interval.start for s in konteks.sessions])
+
     hasil = schedule_tasks(
         [
             TaskToSchedule(
@@ -274,6 +278,7 @@ def jadwalkan_goal(
         existing_load=beban,
         explore_rate=settings.EKSPLORASI_RASIO,
         rng=rng,
+        skor_slot=skor,
     )
 
     sesi_baru = [
@@ -284,6 +289,9 @@ def jadwalkan_goal(
     db.add_all(sesi_baru)
     db.flush()
     isi_fitur(db, user, sesi_baru, sekarang)
+    for r in sesi_baru:  # dicatat untuk analisis: slot sesi ini dipilih model, bukan paling awal / acak
+        if r.id_task in hasil.scored:
+            r.fitur = {**r.fitur, "dipilih_model": True}
     return HasilPenjadwalan(sesi_baru=sesi_baru, tidak_muat=hasil.unscheduled)
 
 
@@ -461,13 +469,7 @@ def isi_fitur(db: DbSession, user: User, sesi: list[JadwalTask], sekarang: datet
     """
     if not sesi:
         return
-    riwayat = [
-        r for r in sesi_user(db, user, sekarang - timedelta(days=RIWAYAT_HARI), sekarang,
-                             kecuali=(JADWAL_TERJADWAL, JADWAL_TIDAK_DIKETAHUI))
-        if r.waktu_selesai <= sekarang
-    ]
-    selesai = sum(r.status == JADWAL_SELESAI for r in riwayat)
-    dilewati = sum(r.status == JADWAL_DILEWATI for r in riwayat)
+    selesai, dilewati = riwayat_terkonfirmasi(db, user, sekarang)
 
     hari_pertama = min(r.waktu_mulai for r in sesi).date()
     hari_terakhir = max(r.waktu_mulai for r in sesi).date()
@@ -477,23 +479,46 @@ def isi_fitur(db: DbSession, user: User, sesi: list[JadwalTask], sekarang: datet
         per_hari[r.waktu_mulai.date()].append(r)
 
     for r in sesi:
-        task = r.task
-        deadline = task.deadline or task.milestone.goal.deadline
         hari_itu = sorted(per_hari[r.waktu_mulai.date()], key=lambda x: (x.waktu_mulai, x.id_jadwal))
-        r.fitur = {  # dict baru (bukan diubah di tempat) agar perubahan kolom JSON terdeteksi
-            "versi": VERSI_FITUR,
-            "dihitung_pada": sekarang.isoformat(),
-            "jam_mulai": r.waktu_mulai.hour + r.waktu_mulai.minute / 60,
-            "hari": r.waktu_mulai.weekday(),
-            "durasi_menit": int((r.waktu_selesai - r.waktu_mulai).total_seconds() // 60),
-            "jam_sebelum_mulai": round((r.waktu_mulai - sekarang).total_seconds() / 3600, 2),
-            "effort": task.tingkat_effort,
-            "impact": task.tingkat_impact,
-            "durasi_estimasi_task": task.durasi_estimasi,
-            "sisa_hari_deadline": (deadline.date() - r.waktu_mulai.date()).days if deadline else None,
-            "urutan_sesi_hari_itu": next((i for i, x in enumerate(hari_itu, 1) if x is r), None),
-            "jumlah_sesi_hari_itu": len(hari_itu),
-            "riwayat_selesai": selesai,
-            "riwayat_dilewati": dilewati,
-            "tingkat_selesai_riwayat": round(selesai / (selesai + dilewati), 4) if selesai + dilewati else None,
-        }
+        # dict baru (bukan diubah di tempat) agar perubahan kolom JSON terdeteksi
+        r.fitur = fitur_snapshot(
+            r.task, r.waktu_mulai, r.waktu_selesai, sekarang,
+            urutan=next((i for i, x in enumerate(hari_itu, 1) if x is r), None), jumlah=len(hari_itu),
+            selesai=selesai, dilewati=dilewati,
+        )
+
+
+def riwayat_terkonfirmasi(db: DbSession, user: User, sekarang: datetime) -> tuple[int, int]:
+    """(selesai, dilewati): sesi TERKONFIRMASI user selama RIWAYAT_HARI hari yang sudah berakhir sebelum
+    `sekarang` — dasar fitur riwayat_selesai/riwayat_dilewati."""
+    riwayat = [
+        r for r in sesi_user(db, user, sekarang - timedelta(days=RIWAYAT_HARI), sekarang,
+                             kecuali=(JADWAL_TERJADWAL, JADWAL_TIDAK_DIKETAHUI))
+        if r.waktu_selesai <= sekarang
+    ]
+    return (sum(r.status == JADWAL_SELESAI for r in riwayat),
+            sum(r.status == JADWAL_DILEWATI for r in riwayat))
+
+
+def fitur_snapshot(task: Task, mulai: datetime, selesai_sesi: datetime, sekarang: datetime,
+                   urutan: int | None, jumlah: int, selesai: int, dilewati: int) -> dict:
+    """Isi snapshot VERSI_FITUR untuk satu sesi (lihat isi_fitur). Fungsi murni: juga dipakai penjadwal
+    untuk menilai slot kandidat yang belum dipilih (personalisasi_service)."""
+    deadline = task.deadline or task.milestone.goal.deadline
+    return {
+        "versi": VERSI_FITUR,
+        "dihitung_pada": sekarang.isoformat(),
+        "jam_mulai": mulai.hour + mulai.minute / 60,
+        "hari": mulai.weekday(),
+        "durasi_menit": int((selesai_sesi - mulai).total_seconds() // 60),
+        "jam_sebelum_mulai": round((mulai - sekarang).total_seconds() / 3600, 2),
+        "effort": task.tingkat_effort,
+        "impact": task.tingkat_impact,
+        "durasi_estimasi_task": task.durasi_estimasi,
+        "sisa_hari_deadline": (deadline.date() - mulai.date()).days if deadline else None,
+        "urutan_sesi_hari_itu": urutan,
+        "jumlah_sesi_hari_itu": jumlah,
+        "riwayat_selesai": selesai,
+        "riwayat_dilewati": dilewati,
+        "tingkat_selesai_riwayat": round(selesai / (selesai + dilewati), 4) if selesai + dilewati else None,
+    }

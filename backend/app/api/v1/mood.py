@@ -51,6 +51,7 @@ def _ke_task_rekomendasi(item: mood_service.TaskHariIni) -> TaskRekomendasi:
         deadline=t.deadline,
         sesi=[SesiHariIni(id_jadwal=s.id_jadwal, waktu_mulai=s.waktu_mulai, waktu_selesai=s.waktu_selesai)
               for s in item.sesi],
+        peluang=item.peluang,
     )
 
 

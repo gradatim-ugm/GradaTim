@@ -177,12 +177,46 @@ fitur riwayat masing-masing user.
 
 ### Integrasi
 
-1. **Penjadwal (FR-4, FR-11):** setiap slot kandidat diberi skor oleh varian A; task ber-effort tinggi
-   ditempatkan di slot berpeluang tinggi. Batas `daily_cap` yang sudah ada tetap berlaku agar task berat
-   tidak menumpuk di beberapa slot "bagus".
-2. **Rekomendasi hari ini (FR-7):** task diurutkan memakai peluang dari varian B, dengan mood hari itu
-   sebagai input.
-3. **Cold start:** user tanpa riwayat memakai aturan heuristik sampai datanya cukup.
+Terimplementasi di `app/services/personalisasi_service.py`; aktif hanya bila ada file model (lihat
+"Pipeline" di bawah). Tanpa model, aplikasi memakai heuristik seperti biasa (**cold start**).
+
+1. **Penjadwal (FR-4), varian A:** untuk task tanpa penerus yang tidak sedang dieksplorasi, semua posisi
+   valid pada **2 hari pertama** yang punya slot dinilai, lalu dipilih yang peluangnya tertinggi
+   (`scheduler._plan_best`). Slot paling awal hanya ditinggalkan bila peluang slot terbaik lebih tinggi
+   **minimal 0,05**, agar jadwal tidak bergeser demi selisih kecil. Batasan lain tetap (prasyarat, awal
+   minggu, deadline, `daily_cap`). Eksplorasi 20% tetap berjalan sehingga data berikutnya tidak bias ke
+   pilihan model. Sesi yang slotnya dipilih model ditandai `"dipilih_model": true` di `jadwal_task.fitur`.
+   Susun ulang (FR-11) belum memakai model.
+2. **Rekomendasi hari ini (FR-7), varian B:** peluang tiap task (dari sesi terjadwal pertamanya hari itu,
+   dengan mood hari itu) ditambahkan ke skor heuristik dengan bobot `PELUANG_WEIGHT = 4` (setara urgensi
+   "1–2 hari lagi"). Bobot sengaja dibatasi: mood LOW tetap menunda task berat. Respons `POST /mood` dan
+   `GET /mood/hari-ini` memuat `peluang` per task (null tanpa model).
+3. **Fitur dihitung dengan kode yang sama** saat training dan saat dipakai (`ai_model/personalisasi/fitur.py`),
+   termasuk riwayat panjang per user dari database.
+
+### Pipeline (ekspor → evaluasi → model)
+
+Semua dijalankan dari folder `backend` (`.\venv\Scripts\python.exe -m ...`):
+
+| Langkah | Perintah | Hasil |
+| --- | --- | --- |
+| 1. Ekspor data peserta | `scripts\ekspor_dataset.py --keluaran dataset_personalisasi.csv` | CSV + ringkasan konfirmasi (jangan di-commit) |
+| 2. Evaluasi | `-m ai_model.personalisasi.evaluasi --data dataset_personalisasi.csv --keluaran laporan_model` | `ringkasan.md`, `hasil.json`, reliability plot |
+| 3. Simpan model | tambahkan `--simpan-model ai_model\personalisasi\model` pada langkah 2 | `model_A.json` / `model_B.json`, **hanya varian yang layak** |
+| 4. Aktifkan | env `MODEL_PERSONALISASI_DIR=ai_model/personalisasi/model` lalu restart | penjadwal/rekomendasi memakai model |
+
+Rincian:
+- **Fitur model** (`fitur.py`): snapshot fitur + turunan (jam siklik, akhir pekan, task berat malam) +
+  **riwayat panjang per user**: tingkat selesai keseluruhan dan di jam serupa (±2 jam), dihaluskan ke 0,5
+  (`PRIOR_N = 4`), dihitung hanya dari sesi terkonfirmasi yang berakhir sebelum snapshot. Tanpa fitur ini,
+  baseline rata-rata user menyamai model di data tiruan. Jumlah sesi riwayat sengaja tidak jadi fitur
+  karena nilainya terus naik setelah pengumpulan data (di luar rentang data latih).
+- **Model yang disimpan** selalu logistic regression, dilatih ulang di seluruh data berlabel. Bentuknya JSON
+  (median, mean, skala, koefisien) sehingga server tidak butuh sklearn (`artefak.py`).
+- **Pengaman:** model yang belum layak tidak disimpan kecuali `--paksa` (diberi catatan); model dari data
+  tiruan (`--tiruan`) ditolak aplikasi kecuali `IZINKAN_MODEL_TIRUAN=true`; versi fitur harus sama.
+- **Uji pipeline tanpa data asli:** `-m ai_model.personalisasi.sintetis --keluaran dataset_sintetis.csv`
+  membuat data tiruan berkolom sama dengan pola tersembunyi (bukan hasil penelitian).
 
 ### Pengumpulan data
 
@@ -229,5 +263,8 @@ keterbatasan, tetapi cukup untuk model sederhana dan perbandingan dengan baselin
 1. Tutup keputusan terbuka di §4.
 2. Pencatatan data: konfirmasi sesi, status "tidak diketahui"/dipindah, snapshot fitur, eksplorasi slot acak.
 3. Dogfooding ±2 minggu; pantau tingkat konfirmasi.
-4. Paralel dengan (3): pipeline dataset → training → evaluasi, diuji dengan data tiruan.
-5. Latih varian A dan B, bandingkan dengan baseline, integrasikan bila menang.
+4. ✅ Paralel dengan (3): pipeline dataset → training → evaluasi → integrasi, diuji dengan data tiruan
+   (`ai_model/personalisasi/`, `personalisasi_service.py`).
+5. Setelah dogfooding: ekspor → evaluasi → simpan model varian yang layak → aktifkan
+   `MODEL_PERSONALISASI_DIR` (lihat "Pipeline" di §2). Bila tidak ada yang layak, laporkan hasil negatif
+   dan aplikasi tetap memakai heuristik.

@@ -123,3 +123,28 @@ def test_cli(tmp_path, capsys, monkeypatch):
     E.main()
     assert "Varian A" in capsys.readouterr().out
     assert (tmp_path / "lap" / "ringkasan.md").exists()
+
+
+def test_simpan_model_hanya_varian_layak(tmp_path, df, hasil_eval):
+    from ai_model.personalisasi.artefak import muat
+    laporan, _ = hasil_eval
+    hasil = E.simpan_model_final(df, laporan, tmp_path, tiruan=True)
+    for v in VARIAN:
+        layak = laporan["varian"][v]["mengalahkan_kedua_baseline"]["logistik"]
+        path, _ = hasil[v]
+        assert (path is not None) == layak
+        if path:
+            model = muat(path)
+            assert model.varian == v and model.data_tiruan is True and model.catatan == ""
+
+
+def test_simpan_model_dipaksa_diberi_catatan(tmp_path, df, hasil_eval):
+    from ai_model.personalisasi.artefak import muat
+    laporan, _ = hasil_eval
+    laporan_gagal = json.loads(json.dumps(laporan))
+    for v in VARIAN:
+        laporan_gagal["varian"][v]["mengalahkan_kedua_baseline"]["logistik"] = False
+    assert all(p is None for p, _ in E.simpan_model_final(df, laporan_gagal, tmp_path).values())
+    hasil = E.simpan_model_final(df, laporan_gagal, tmp_path, paksa=True)
+    for v in VARIAN:
+        assert "DIPAKSA" in muat(hasil[v][0]).catatan

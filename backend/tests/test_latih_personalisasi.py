@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from ai_model.personalisasi import fitur as F
 from ai_model.personalisasi import latih as L
 from ai_model.personalisasi.sintetis import buat_dataset
 from app.services.dataset_service import KOLOM, KOLOM_MOOD
@@ -76,9 +77,9 @@ def test_riwayat_user_hanya_sesi_berlabel_sebelum_snapshot():
     pertama, _, _, keempat, lain = d.to_dict("records")
     assert pertama["n_riwayat_user"] == 0 and pertama["tingkat_user"] == 0.5  # prior saja
     assert keempat["n_riwayat_user"] == 2
-    assert keempat["tingkat_user"] == pytest.approx((1 + L.PRIOR_N * 0.5) / (2 + L.PRIOR_N))
+    assert keempat["tingkat_user"] == pytest.approx((1 + F.PRIOR_N * 0.5) / (2 + F.PRIOR_N))
     assert keempat["n_jam_serupa"] == 1  # hanya sesi 08.00, bukan 19.00
-    assert keempat["tingkat_jam_serupa"] == pytest.approx((1 + L.PRIOR_N * 0.5) / (1 + L.PRIOR_N))
+    assert keempat["tingkat_jam_serupa"] == pytest.approx((1 + F.PRIOR_N * 0.5) / (1 + F.PRIOR_N))
     assert lain["n_riwayat_user"] == 0
 
 
