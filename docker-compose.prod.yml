@@ -1,0 +1,80 @@
+# Deploy VM Azure DTETI untuk presentasi (panduan: docs/PANDUAN_DEPLOY.md, bagian VM).
+# Server utama pengumpulan data tetap Neon + Render + Vercel; VM berisi salinan untuk penilaian.
+#
+#   cp deploy/.env.prod.example deploy/.env.prod   # lalu isi
+#   docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod up -d --build
+#
+# Beda dengan docker-compose.yml (dev): tanpa bind mount kode, database & backend tidak dibuka ke
+# luar, migrasi jalan otomatis saat start, frontend ikut di-container-kan, Caddy di depan.
+name: gradatim-prod
+
+services:
+  db:
+    # 17: bisa me-restore dump Neon versi 16 maupun 17 (deploy/salin_data.sh)
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gradatim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di deploy/.env.prod}
+      POSTGRES_DB: ${POSTGRES_DB:-gradatim}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file:
+      - deploy/.env.prod
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-gradatim}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gradatim}
+      CORS_ORIGINS: ""   # satu domain di balik Caddy
+    # Migrasi idempoten setiap start (sama seperti Render). --proxy-headers: skema https dari Caddy.
+    command: >
+      sh -c "alembic upgrade head &&
+             exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: /api/v1
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?isi DOMAIN di deploy/.env.prod}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data     # sertifikat HTTPS; jangan dihapus (batas rate Let's Encrypt)
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

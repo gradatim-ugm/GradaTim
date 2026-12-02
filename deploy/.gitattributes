@@ -1,0 +1,2 @@
+# Skrip dijalankan di VM Linux: CRLF dari checkout Windows membuat bash gagal ("\r: command not found").
+*.sh text eol=lf

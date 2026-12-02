@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 
 const nextConfig: NextConfig = {
+  // Image Docker untuk VM (frontend/Dockerfile) memakai server standalone; Vercel & dev tidak terpengaruh.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   async rewrites() {
     return [
       {
