@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -11,7 +10,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu } from "lucide-react";
 
 import Sidebar from "./Sidebar";
+import BrandLogo from "./BrandLogo";
 import { useAuth } from "../context/AuthContext";
+
 import {
   useSekarang,
   useSesiPerluKonfirmasi,
@@ -208,10 +209,7 @@ export default function DashboardLayout({
                 <Menu size={23} />
               </button>
 
-              <span className="flex items-center gap-1 text-lg font-bold tracking-tight text-[#506851]">
-                <span className="text-xl">✦</span>
-                GradaTim
-              </span>
+              <BrandLogo className="text-lg" />
 
             </div>
 
