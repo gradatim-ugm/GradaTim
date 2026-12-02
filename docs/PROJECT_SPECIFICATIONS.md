@@ -169,7 +169,7 @@ Pastikan perangkat lunak berikut telah terpasang sebelum memulai konfigurasi:
 #### 1. Kloning Repositori
 
 ```bash
-git clone https://github.com/AkioAfif/GradaTim.git
+git clone https://github.com/gradatim-ugm/GradaTim.git
 cd GradaTim
 ```
 
