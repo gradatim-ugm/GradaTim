@@ -34,6 +34,10 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-gradatim}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gradatim}
       CORS_ORIGINS: ""   # satu domain di balik Caddy
+      # Model personalisasi baseline (dilatih dari data tiruan, ai_model/personalisasi/model/).
+      # Matikan dengan MODEL_PERSONALISASI_DIR= di deploy/.env.prod; ganti setelah dilatih ulang dari data pengguna.
+      MODEL_PERSONALISASI_DIR: ${MODEL_PERSONALISASI_DIR-ai_model/personalisasi/model}
+      IZINKAN_MODEL_TIRUAN: ${IZINKAN_MODEL_TIRUAN:-true}
     # Migrasi idempoten setiap start (sama seperti Render). --proxy-headers: skema https dari Caddy.
     command: >
       sh -c "alembic upgrade head &&

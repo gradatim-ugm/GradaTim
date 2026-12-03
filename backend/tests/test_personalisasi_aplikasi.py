@@ -288,3 +288,23 @@ def test_bobot_peluang_tidak_mengalahkan_mood_low(client, db, auth_headers, hari
     rekomendasi = client.post("/api/v1/mood", json=MOOD_LOW, headers=headers).json()["rekomendasi"]
     assert [t["nama_task"] for t in rekomendasi["disarankan_ditunda"]] == ["Berat"]
     assert rekomendasi["disarankan_ditunda"][0]["peluang"] > 0.99
+
+
+def test_model_baseline_repo_dipakai_aplikasi(client, db, auth_headers, hari_ini_beku, monkeypatch):
+    """Model baseline yang ikut di repo (ai_model/personalisasi/model, data tiruan) dimuat bila diizinkan
+    dan menghasilkan peluang 0–1 untuk rekomendasi hari ini — seperti konfigurasi docker-compose.prod.yml."""
+    from pathlib import Path
+    folder = Path(__file__).resolve().parent.parent / "ai_model" / "personalisasi" / "model"
+    monkeypatch.setattr(personalisasi_service.settings, "MODEL_PERSONALISASI_DIR", str(folder))
+    monkeypatch.setattr(personalisasi_service.settings, "IZINKAN_MODEL_TIRUAN", True)
+    monkeypatch.setattr("app.core.waktu.sekarang", lambda: SENIN + timedelta(hours=7))
+    personalisasi_service._cache.clear()
+    try:
+        assert personalisasi_service.muat_model("A") and personalisasi_service.muat_model("B")
+        headers = auth_headers(email="baseline@contoh.com")
+        _tiga_task_hari_ini(db, db.query(User).filter_by(email="baseline@contoh.com").one())
+        rekomendasi = client.post("/api/v1/mood", json=MOOD_HIGH, headers=headers).json()["rekomendasi"]
+        assert rekomendasi["direkomendasikan"]
+        assert all(0 <= t["peluang"] <= 1 for t in rekomendasi["direkomendasikan"])
+    finally:
+        personalisasi_service._cache.clear()
