@@ -12,16 +12,16 @@ import { LABEL_KAPASITAS, labelLevel } from "../../lib/label";
 import { formatRentangJam, hariDalamMinggu, hariIniWib } from "../../lib/waktu";
 
 const WARNA_KAPASITAS: Record<string, string> = {
-  LOW: "border-[#D9A441] bg-[#FFF8EA] text-[#6B4E12]",
-  MEDIUM: "border-[#B9C7B1] bg-[#F1F5EE] text-[#3E5340]",
-  HIGH: "border-[#82947B] bg-[#E8EFE4] text-[#30412F]",
+  LOW: "border-accent bg-warning/10 text-warning",
+  MEDIUM: "border-primary/30 bg-primary-soft text-primary-hover",
+  HIGH: "border-primary/60 bg-primary-soft text-ink",
 };
 
 function ItemTask({ task }: { task: TaskRekomendasi }) {
   return (
     <div className="min-w-0">
       <p className="text-sm font-medium">{task.nama_task}</p>
-      <p className="mt-0.5 text-xs text-[#8B857B]">
+      <p className="mt-0.5 text-xs text-muted">
         {task.sesi.map((s) => formatRentangJam(s.waktu_mulai, s.waktu_selesai)).join(", ")}
         {" · "}Effort {labelLevel(task.tingkat_effort)} · Impact {labelLevel(task.tingkat_impact)}
       </p>
@@ -67,10 +67,10 @@ export default function HasilMood({ mood }: { mood: MoodHariIni }) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-[#E7DBCC] bg-[#FFFCF7] p-5">
+      <section className="rounded-xl border border-line bg-surface p-5">
         <h2 className="text-base font-semibold">Dikerjakan hari ini</h2>
         {rekomendasi.direkomendasikan.length === 0 ? (
-          <p className="mt-2 text-sm text-[#8B857B]">
+          <p className="mt-2 text-sm text-muted">
             {ditundaSaran.length === 0
               ? "Tidak ada sesi task tersisa hari ini."
               : "Tidak ada task yang direkomendasikan hari ini."}
@@ -79,7 +79,7 @@ export default function HasilMood({ mood }: { mood: MoodHariIni }) {
           <ol className="mt-3 space-y-3">
             {rekomendasi.direkomendasikan.map((t, i) => (
               <li key={t.id_task} className="flex gap-3">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#506851] text-xs font-semibold text-white">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
                   {i + 1}
                 </span>
                 <ItemTask task={t} />
@@ -90,9 +90,9 @@ export default function HasilMood({ mood }: { mood: MoodHariIni }) {
       </section>
 
       {ditundaSaran.length > 0 && (
-        <section className="rounded-xl border border-[#E7DBCC] bg-[#FFFCF7] p-5">
+        <section className="rounded-xl border border-line bg-surface p-5">
           <h2 className="text-base font-semibold">Disarankan ditunda</h2>
-          <p className="mt-1 text-sm text-[#8B857B]">
+          <p className="mt-1 text-sm text-muted">
             Sesuai kondisimu, task ini sebaiknya tidak dikerjakan hari ini. Task tidak hilang: sesinya dipindah ke
             slot kosong berikutnya di minggu ini, mulai besok.
           </p>
@@ -111,7 +111,7 @@ export default function HasilMood({ mood }: { mood: MoodHariIni }) {
                     checked={!tidakDitunda.has(t.id_task)}
                     disabled={tunda.isPending}
                     onChange={() => toggle(t.id_task)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-[#826049]"
+                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
                   />
                   <ItemTask task={t} />
                 </label>
@@ -145,9 +145,9 @@ export default function HasilMood({ mood }: { mood: MoodHariIni }) {
         </section>
       )}
 
-      <p className="text-sm text-[#8B857B]">
+      <p className="text-sm text-muted">
         Lihat semua sesi di{" "}
-        <Link href="/calendar" className="font-medium text-[#506851] underline">
+        <Link href="/calendar" className="font-medium text-primary underline">
           kalender
         </Link>
         .

@@ -11,7 +11,9 @@ import { Menu } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import BrandLogo from "./BrandLogo";
+import HeaderAkun from "./HeaderAkun";
 import { useAuth } from "../context/AuthContext";
+import { buttonClass } from "./dasar";
 
 import {
   useSekarang,
@@ -137,14 +139,14 @@ export default function DashboardLayout({
     perluPersetujuan
   ) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#E9E6DF] p-4 text-[#30312B]">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-4 text-ink">
         {status === "error" ? (
-          <div className="w-full max-w-sm rounded-2xl bg-[#FFFAF3] p-6 text-center shadow-sm">
+          <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-sm">
             <p className="font-medium">
               Tidak bisa memuat akunmu
             </p>
 
-            <p className="mt-2 text-sm text-[#8B857B]">
+            <p className="mt-2 text-sm text-muted">
               {errorMessage}
             </p>
 
@@ -152,7 +154,7 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={retry}
-                className="rounded-lg bg-[#826049] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#6D4D38]"
+                className={buttonClass("primary")}
               >
                 Coba lagi
               </button>
@@ -160,14 +162,14 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={logout}
-                className="rounded-lg border border-[#DDD2C3] bg-[#ECE9E1] px-5 py-2.5 text-sm font-medium"
+                className={buttonClass("secondary")}
               >
                 Keluar
               </button>
             </div>
           </div>
         ) : (
-          <p className="text-sm text-[#8B857B]">
+          <p className="text-sm text-muted">
             Memuat...
           </p>
         )}
@@ -176,10 +178,10 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-[#E9E6DF] text-[#30312B] lg:p-3">
+    <div className="min-h-dvh bg-canvas text-ink lg:p-3">
 
       {/* MAIN APPLICATION CONTAINER */}
-      <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] bg-[#FFFAF3] lg:min-h-[calc(100dvh-24px)] lg:rounded-2xl lg:shadow-sm">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] bg-surface lg:min-h-[calc(100dvh-24px)] lg:rounded-xl lg:shadow-sm">
 
         {/* RESPONSIVE SIDEBAR */}
         <Sidebar
@@ -194,7 +196,7 @@ export default function DashboardLayout({
         <div className="min-w-0 flex-1">
 
           {/* MOBILE AND TABLET HEADER */}
-          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#E9E0D4] bg-[#FFFAF3] px-4 py-3 lg:hidden">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:hidden">
 
             <div className="flex min-w-0 items-center gap-3">
 
@@ -204,7 +206,7 @@ export default function DashboardLayout({
                 aria-label="Buka menu navigasi"
                 aria-expanded={sidebarOpen}
                 aria-controls="dashboard-sidebar"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[#E5D9C9] bg-[#F4F0E7] text-[#506851] transition hover:bg-[#E5E8DC]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink transition hover:bg-sunken"
               >
                 <Menu size={23} />
               </button>
@@ -214,16 +216,7 @@ export default function DashboardLayout({
             </div>
 
             {/* USER AVATAR */}
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D7B99B] text-sm font-semibold text-white">
-              {user?.nama
-                ?.trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((word) =>
-                  word.charAt(0).toUpperCase()
-                )
-                .join("") || "U"}
-            </div>
+            <HeaderAkun />
 
           </header>
 

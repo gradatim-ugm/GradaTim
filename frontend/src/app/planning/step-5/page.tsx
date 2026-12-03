@@ -57,12 +57,12 @@ export default function PlanningStep5() {
 
         <section className={`mt-7 ${cardClass}`}>
           {goal.data && (
-            <p className="text-sm text-[#64675E]">
+            <p className="text-sm text-muted">
               Goal: <strong>{goal.data.judul_goal}</strong>
             </p>
           )}
 
-          <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-[#64675E]">
+          <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-muted">
             <li>Hanya task minggu ini yang dijadwalkan. Task minggu berikutnya dirinci dan dijadwalkan saat minggunya tiba.</li>
             <li>Setelah sesi berlangsung, tandai <strong>Selesai</strong> atau <strong>Tidak dikerjakan</strong> di kalender (maksimal 48 jam setelah sesi berakhir).</li>
             <li>Sebagian sesi dapat ditempatkan di waktu acak untuk keperluan riset personalisasi jadwal.</li>
@@ -73,7 +73,7 @@ export default function PlanningStep5() {
               <>
                 <HasilPenjadwalan sesiBaru={jadwalkan.data.sesi_baru} tidakMuat={jadwalkan.data.tidak_muat} />
                 {idGoal !== null && (
-                  <p className="mt-4 text-sm text-[#64675E]">
+                  <p className="mt-4 text-sm text-muted">
                     Rinci task minggu berikutnya kapan saja dari{" "}
                     <Link
                       href={`/goals/${idGoal}`}
@@ -81,7 +81,7 @@ export default function PlanningStep5() {
                         setSelesaiDitekan(true);
                         clearIdGoalWizard();
                       }}
-                      className="font-medium text-[#506851] underline"
+                      className="font-medium text-primary underline"
                     >
                       halaman goal
                     </Link>

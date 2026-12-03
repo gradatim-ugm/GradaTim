@@ -54,7 +54,7 @@ export default function KuesionerMood({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {PERTANYAAN_MOOD.map((p, indeks) => (
-        <fieldset key={p.kunci} className="rounded-xl border border-[#E7DBCC] bg-[#FFFCF7] p-5">
+        <fieldset key={p.kunci} className="rounded-xl border border-line bg-surface p-5">
           <legend className="sr-only">{p.teks}</legend>
           <p aria-hidden className="text-sm font-semibold">
             {indeks + 1}. {p.teks}
@@ -65,10 +65,10 @@ export default function KuesionerMood({
               return (
                 <label
                   key={nilai}
-                  className={`flex cursor-pointer items-center justify-center rounded-lg border py-3 text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#82947B] ${
+                  className={`flex cursor-pointer items-center justify-center rounded-lg border py-3 text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary/60 ${
                     dipilih
-                      ? "border-[#506851] bg-[#506851] text-white"
-                      : "border-[#E5D9C9] bg-white text-[#57564F] hover:bg-[#F3EADD]"
+                      ? "border-primary bg-primary text-white"
+                      : "border-line bg-white text-muted hover:bg-sunken"
                   }`}
                 >
                   <input
@@ -86,7 +86,7 @@ export default function KuesionerMood({
               );
             })}
           </div>
-          <div className="mt-2 flex justify-between text-xs text-[#8B857B]">
+          <div className="mt-2 flex justify-between text-xs text-muted">
             <span>{p.rendah}</span>
             <span>{p.tinggi}</span>
           </div>
@@ -103,7 +103,7 @@ export default function KuesionerMood({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#8B857B]">{terjawab} dari {PERTANYAAN_MOOD.length} terjawab</p>
+        <p className="text-sm text-muted">{terjawab} dari {PERTANYAAN_MOOD.length} terjawab</p>
         <div className="flex gap-3">
           {onBatal && (
             <button type="button" onClick={onBatal} disabled={kirim.isPending} className={secondaryButtonClass}>

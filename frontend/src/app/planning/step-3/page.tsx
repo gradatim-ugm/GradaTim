@@ -105,7 +105,7 @@ export default function PlanningStep3() {
         />
 
         {goal.isPending ? (
-          <p className="mt-7 text-sm text-[#8B857B]">Memuat goal...</p>
+          <p className="mt-7 text-sm text-muted">Memuat goal...</p>
         ) : goal.isError ? (
           <p role="alert" className={`mt-7 ${errorBoxClass}`}>
             {goal.error.message}
@@ -113,13 +113,13 @@ export default function PlanningStep3() {
         ) : (
           <div className="mt-7 grid gap-5 lg:grid-cols-2">
             <section className={cardClass}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">Goal</p>
+              <p className="text-sm font-semibold text-ink">Goal</p>
               <p className="mt-2 text-lg font-medium">{goal.data.judul_goal}</p>
-              {goal.data.deskripsi && <p className="mt-2 text-sm text-[#64675E]">{goal.data.deskripsi}</p>}
+              {goal.data.deskripsi && <p className="mt-2 text-sm text-muted">{goal.data.deskripsi}</p>}
               {goal.data.deadline && (
-                <p className="mt-3 text-sm text-[#8B857B]">Deadline: {formatTanggal(goal.data.deadline)}</p>
+                <p className="mt-3 text-sm text-muted">Deadline: {formatTanggal(goal.data.deadline)}</p>
               )}
-              <Link href="/planning/step-1" className="mt-4 inline-block text-sm font-medium text-[#506851] underline">
+              <Link href="/planning/step-1" className="mt-4 inline-block text-sm font-medium text-primary underline">
                 Ubah goal
               </Link>
             </section>
@@ -138,7 +138,7 @@ export default function PlanningStep3() {
                       setMenitManual(String(Math.max(estimasi.menit, MENIT_HARIAN_MIN)));
                     }
                   }}
-                  className="h-4 w-4 accent-[#82947B]"
+                  className="h-4 w-4 accent-primary/60"
                 />
                 Atur sendiri waktu yang ingin kupakai untuk goal ini per hari
               </label>
@@ -160,7 +160,7 @@ export default function PlanningStep3() {
                     onChange={(event) => setMenitManual(event.target.value)}
                     className={inputClass}
                   />
-                  <p className="mt-1 text-xs text-[#8B857B]">
+                  <p className="mt-1 text-xs text-muted">
                     {MENIT_HARIAN_MIN}–{MENIT_HARIAN_MAKS} menit. Kosongkan centang untuk memakai perkiraan otomatis.
                   </p>
                   {errorMenit && <p className={fieldErrorClass}>{errorMenit}</p>}

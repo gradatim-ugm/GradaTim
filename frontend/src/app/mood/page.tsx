@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import DashboardLayout from "../../components/DashboardLayout";
-import UserAvatar from "../../components/UserAvatar";
+import PageHeader from "../../components/PageHeader";
 import { useSekarang } from "../../components/jadwal/hooks";
 import HasilMood from "../../components/mood/HasilMood";
 import KuesionerMood from "../../components/mood/KuesionerMood";
@@ -29,25 +29,18 @@ export default function MoodPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-3xl">
-        <header className="flex items-center justify-between border-b border-[#E9E0D4] pb-5">
-          <p className="text-xs text-[#8B857B]">Mood</p>
-          <UserAvatar />
-        </header>
-
-        <section className="mt-7 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold tracking-[0.12em] text-[#506851]">MOOD HARIAN</p>
-            <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">Bagaimana kondisimu?</h1>
-            <p className="mt-3 text-sm text-[#8B857B]">
-              {formatTanggal(hariIni)} · 5 pertanyaan singkat untuk menyesuaikan task hari ini dengan kondisimu.
-            </p>
-          </div>
-          {mood.data && !isiUlang && (
-            <button type="button" onClick={() => setIsiUlang(true)} className={secondaryButtonClass}>
-              Isi ulang
-            </button>
-          )}
-        </section>
+        <PageHeader
+          judul="Bagaimana kondisimu?"
+          meta={`${formatTanggal(hariIni)} · 5 pertanyaan singkat`}
+          aksi={
+            mood.data &&
+            !isiUlang && (
+              <button type="button" onClick={() => setIsiUlang(true)} className={secondaryButtonClass}>
+                Kondisiku berubah
+              </button>
+            )
+          }
+        />
 
         {tampilForm && sesiSudahMulai.length > 0 && (
           <p className={`mt-6 ${warningBoxClass}`}>
@@ -58,7 +51,7 @@ export default function MoodPage() {
 
         <div className="mt-6">
           {mood.isPending ? (
-            <p className="text-sm text-[#8B857B]">Memuat...</p>
+            <p className="text-sm text-muted">Memuat...</p>
           ) : mood.isError ? (
             <p role="alert" className={errorBoxClass}>
               {mood.error instanceof ApiError && mood.error.status === 503

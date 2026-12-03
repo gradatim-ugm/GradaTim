@@ -74,7 +74,7 @@ export default function PindahSesiModal({ sesi, onTutup }: { sesi: SesiRead; onT
   return (
     <Modal judul="Pindahkan sesi" onTutup={onTutup} kunci={ubah.isPending}>
       <p className="text-sm font-medium">{sesi.nama_task}</p>
-      <p className="mt-1 text-xs text-[#8B857B]">
+      <p className="mt-1 text-xs text-muted">
         Sekarang: {formatTanggal(sesi.waktu_mulai, { weekday: "long", day: "numeric", month: "long" })},{" "}
         {formatRentangJam(sesi.waktu_mulai, sesi.waktu_selesai)}
       </p>

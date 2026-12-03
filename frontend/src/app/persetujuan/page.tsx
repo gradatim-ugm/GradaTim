@@ -63,7 +63,7 @@ function FormPersetujuan() {
     );
   }
   if (status !== "authenticated" || sudahSetuju) {
-    return <p className="text-center text-sm text-[#8B857B]">Memuat...</p>;
+    return <p className="text-center text-sm text-muted">Memuat...</p>;
   }
 
   return (
@@ -73,26 +73,26 @@ function FormPersetujuan() {
           const Ikon = IKON[poin.ikon];
           return (
             <li key={poin.judul} className="flex gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF2EB] text-[#506851]">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                 <Ikon size={16} aria-hidden />
               </span>
               <div>
                 <p className="text-sm font-semibold">{poin.judul}</p>
-                <p className="mt-0.5 text-sm text-[#64675E]">{poin.isi}</p>
+                <p className="mt-0.5 text-sm text-muted">{poin.isi}</p>
               </div>
             </li>
           );
         })}
       </ul>
 
-      <p className="text-xs text-[#8B857B]">{TEKS_PERSETUJUAN.penutup}</p>
+      <p className="text-xs text-muted">{TEKS_PERSETUJUAN.penutup}</p>
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-[#E5D9C9] bg-white px-4 py-3 text-sm">
+      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-white px-4 py-3 text-sm">
         <input
           type="checkbox"
           checked={centang}
           onChange={(event) => setCentang(event.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[#506851]"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
         />
         {TEKS_PERSETUJUAN.labelCentang}
       </label>
@@ -109,7 +109,7 @@ function FormPersetujuan() {
       <button
         type="button"
         onClick={logout}
-        className="w-full text-center text-sm text-[#8B857B] hover:underline"
+        className="w-full text-center text-sm text-muted hover:underline"
       >
         Tidak setuju, keluar
       </button>
@@ -124,7 +124,7 @@ export default function PersetujuanPage() {
       subtitle={TEKS_PERSETUJUAN.pengantar}
       footer="Persetujuan cukup diberikan sekali."
     >
-      <Suspense fallback={<p className="text-center text-sm text-[#8B857B]">Memuat...</p>}>
+      <Suspense fallback={<p className="text-center text-sm text-muted">Memuat...</p>}>
         <FormPersetujuan />
       </Suspense>
     </AuthShell>

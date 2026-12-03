@@ -64,8 +64,8 @@ export default function Sidebar({
           flex h-dvh w-[260px] max-w-[85vw]
           shrink-0 flex-col
           overflow-y-auto
-          border-r border-[#E9E0D4]
-          bg-[#F4F0E7] px-5 py-6
+          border-r border-line
+          bg-sunken px-4 py-6
           shadow-xl
           transition-transform duration-300 ease-in-out
 
@@ -79,11 +79,11 @@ export default function Sidebar({
           lg:z-auto lg:h-[calc(100dvh-24px)]
           lg:w-52 lg:max-w-none
           lg:translate-x-0 lg:self-start
-          lg:shadow-none
+          lg:shadow-none lg:rounded-l-xl
         `}
       >
         {/* LOGO AND CLOSE BUTTON */}
-        <div className="mb-9 flex items-center justify-between gap-3">
+        <div className="mb-8 flex items-center justify-between gap-3 px-2">
           <Link href="/" onClick={onClose}>
             <BrandLogo className="text-xl" />
           </Link>
@@ -92,7 +92,7 @@ export default function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Tutup sidebar"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#506851] hover:bg-[#E5E8DC] lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-line/60 lg:hidden"
           >
             <X size={22} />
           </button>
@@ -101,7 +101,7 @@ export default function Sidebar({
         {/* NAVIGATION */}
         <nav
           aria-label="Navigasi utama"
-          className="flex flex-col gap-2"
+          className="flex flex-col gap-1"
         >
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -123,10 +123,10 @@ export default function Sidebar({
                 href={item.href}
                 onClick={onClose}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${
+                className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition ${
                   active
-                    ? "bg-[#506851] font-medium text-white"
-                    : "text-[#64675E] hover:bg-[#EAE7DD]"
+                    ? "bg-primary font-semibold text-white"
+                    : "font-medium text-muted hover:bg-line/60 hover:text-ink"
                 }`}
               >
                 <Icon
@@ -140,7 +140,7 @@ export default function Sidebar({
                   <span
                     aria-label={`${badge} sesi perlu dikonfirmasi`}
                     title={`${badge} sesi perlu dikonfirmasi`}
-                    className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C9822B] px-1.5 text-[10px] font-semibold text-white"
+                    className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-ink"
                   >
                     {badge}
                   </span>
@@ -155,7 +155,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-[44px] w-full items-center gap-3 rounded-lg bg-[#E5E8DC] px-3 py-3 text-sm font-medium text-[#506851] transition hover:bg-[#D9DECD]"
+            className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted transition hover:bg-line/60 hover:text-ink"
           >
             <LogOut
               size={18}

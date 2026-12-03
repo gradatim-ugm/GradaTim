@@ -89,7 +89,7 @@ export default function AgendaModal({ tanggalAwal, onTutup }: { tanggalAwal: str
       return;
     }
     if (jamKeMenit(selesai) <= jamKeMenit(mulai)) {
-      setErrorForm("Jam selesai harus setelah jam mulai (agenda harus selesai di hari yang sama)");
+      setErrorForm("Jam selesai harus setelah jam mulai (acara harus selesai di hari yang sama)");
       return;
     }
     simpan.mutate({
@@ -102,12 +102,12 @@ export default function AgendaModal({ tanggalAwal, onTutup }: { tanggalAwal: str
   const peringatan = simpan.data?.agenda.peringatan_bentrok ?? [];
 
   return (
-    <Modal judul="Tambah agenda" onTutup={onTutup} kunci={simpan.isPending}>
+    <Modal judul="Tambah acara" onTutup={onTutup} kunci={simpan.isPending}>
       {simpan.isSuccess && (peringatan.length > 0 || sesiTertimpa.length > 0) ? (
         <div className="space-y-4">
           {peringatan.length > 0 && (
             <div className={warningBoxClass}>
-              <p className="font-medium">Agenda disimpan, tapi bentrok dengan:</p>
+              <p className="font-medium">Acara disimpan, tapi bentrok dengan:</p>
               <ul className="mt-1 list-disc pl-5">
                 {peringatan.map((p, i) => (
                   <li key={i}>{p}</li>
@@ -118,7 +118,7 @@ export default function AgendaModal({ tanggalAwal, onTutup }: { tanggalAwal: str
           {sesiTertimpa.length > 0 && (
             <div>
               <p className={warningBoxClass}>
-                Agenda disimpan dan menimpa {sesiTertimpa.length} sesi task. Pindahkan sesinya agar tetap bisa
+                Acara disimpan dan menimpa {sesiTertimpa.length} sesi task. Pindahkan sesinya agar tetap bisa
                 dikerjakan:
               </p>
               <div className="mt-3 space-y-3">
@@ -136,12 +136,12 @@ export default function AgendaModal({ tanggalAwal, onTutup }: { tanggalAwal: str
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <p className="text-sm text-[#8B857B]">
+          <p className="text-sm text-muted">
             Acara sekali jalan (rapat, ujian, janji). Task tidak akan dijadwalkan di jam ini.
           </p>
           <div>
             <label htmlFor="agenda-nama" className={labelClass}>
-              Nama agenda
+              Nama acara
             </label>
             <input
               id="agenda-nama"
@@ -201,7 +201,7 @@ export default function AgendaModal({ tanggalAwal, onTutup }: { tanggalAwal: str
               Batal
             </button>
             <button type="submit" disabled={simpan.isPending} className={primaryButtonClass}>
-              {simpan.isPending ? "Menyimpan..." : "Simpan agenda"}
+              {simpan.isPending ? "Menyimpan..." : "Simpan acara"}
             </button>
           </div>
         </form>

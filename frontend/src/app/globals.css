@@ -1,2 +1,51 @@
-
 @import "tailwindcss";
+
+/*
+ * Design system GradaTim.
+ * Pakai token ini, jangan hex langsung: bg-surface, text-muted, border-line, bg-primary, ...
+ * Warna lunak untuk status pakai opacity: bg-danger/10, bg-warning/10, bg-accent/15.
+ *
+ * Radius (hanya tiga):
+ *   kartu / panel  -> rounded-xl
+ *   kontrol (input, tombol, tab) -> rounded-lg
+ *   chip / badge / avatar -> rounded-full
+ *
+ * Teks: isi minimal text-sm (14px). text-xs hanya untuk meta (jam, badge).
+ */
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Netral hangat */
+  --color-canvas: #ece7de;   /* latar di luar kontainer aplikasi */
+  --color-surface: #fffdf8;  /* kartu, kontainer utama */
+  --color-sunken: #f5f0e7;   /* sidebar, panel sekunder, hover */
+  --color-line: #e2d7c7;     /* border, divider */
+  --color-ink: #1d211c;      /* teks utama */
+  --color-muted: #625f56;    /* teks sekunder */
+  --color-subtle: #9a9286;   /* placeholder, ikon nonaktif */
+
+  /* Satu warna aksi */
+  --color-primary: #1f6f4a;
+  --color-primary-hover: #175a3b;
+  --color-primary-soft: #e1efe5;
+
+  /* Aksen: progres, streak, momen positif */
+  --color-accent: #e39b2d;
+
+  /* Semantik */
+  --color-success: #2e8452;
+  --color-warning: #9a5c0c;
+  --color-danger: #b03a2b;
+  --color-info: #2e6690;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-primary-soft);
+}

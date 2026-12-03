@@ -106,7 +106,7 @@ function KegiatanForm({ onTersimpan }: { onTersimpan: () => Promise<void> }) {
             <label
               key={label}
               className={`cursor-pointer rounded-full px-4 py-2 text-sm ${
-                hari.includes(indeks) ? "bg-[#F0C4A4] text-[#45382E]" : "bg-[#ECE9E1] text-[#57564F]"
+                hari.includes(indeks) ? "bg-accent/30 text-ink" : "bg-sunken text-muted"
               }`}
             >
               <input
@@ -150,7 +150,7 @@ function KegiatanForm({ onTersimpan }: { onTersimpan: () => Promise<void> }) {
       </div>
       {fieldErrors.jam && <p className={fieldErrorClass}>{fieldErrors.jam}</p>}
       {lewatTengahMalam && (
-        <p className="text-xs text-[#8B857B]">Kegiatan ini melewati tengah malam (selesai keesokan harinya).</p>
+        <p className="text-xs text-muted">Kegiatan ini melewati tengah malam (selesai keesokan harinya).</p>
       )}
 
       {error && (
@@ -177,7 +177,7 @@ function DaftarKegiatan({
 }) {
   if (kegiatan.length === 0) {
     return (
-      <p className="text-sm text-[#8B857B]">
+      <p className="text-sm text-muted">
         Belum ada kegiatan rutin. Kalau jadwalmu kosong, langkah ini boleh dilewati.
       </p>
     );
@@ -190,13 +190,13 @@ function DaftarKegiatan({
         if (hariIni.length === 0) return null;
         return (
           <div key={namaHari}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">{namaHari}</p>
-            <ul className="mt-2 divide-y divide-[#EBE2D6] rounded-lg border border-[#EBE2D6] bg-white">
+            <p className="text-sm font-semibold text-ink">{namaHari}</p>
+            <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-white">
               {hariIni.map((k) => (
                 <li key={k.id_constraint} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                   <span>
                     <span className="font-medium">{k.nama}</span>{" "}
-                    <span className="text-[#8B857B]">
+                    <span className="text-muted">
                       {formatJam(k.waktu_mulai)}–{formatJam(k.waktu_selesai)}
                     </span>
                   </span>
@@ -206,7 +206,7 @@ function DaftarKegiatan({
                     disabled={menghapus === k.id_constraint}
                     aria-label={`Hapus ${k.nama} hari ${namaHari}`}
                     title="Hapus"
-                    className="rounded-md p-1.5 text-[#A24A3A] hover:bg-[#F8E1DA] disabled:opacity-50"
+                    className="rounded-md p-1.5 text-danger hover:bg-danger/10 disabled:opacity-50"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -266,7 +266,7 @@ export default function PlanningStep2() {
             <div>
               <h2 className="mb-3 text-base font-semibold">Kegiatan rutinmu</h2>
               {rutin.isPending ? (
-                <p className="text-sm text-[#8B857B]">Memuat...</p>
+                <p className="text-sm text-muted">Memuat...</p>
               ) : rutin.isError ? (
                 <p role="alert" className={errorBoxClass}>
                   {rutin.error.message}
