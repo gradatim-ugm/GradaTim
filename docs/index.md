@@ -10,6 +10,31 @@ Departemen Teknologi Elektro dan Teknologi Informasi, Fakultas Teknik, Universit
 
 ---
 
+### Coba Aplikasinya
+
+**[gradatim.centralindia.cloudapp.azure.com](https://gradatim.centralindia.cloudapp.azure.com)**. Daftar akun baru, lalu buat rencana pertamamu lewat menu **Buat Rencana Baru**.
+
+### Fitur Utama
+* **Goal jadi rencana dengan AI.** Tulis satu target jangka panjang beserta deadline-nya. AI memecahnya menjadi target bulanan dan mingguan, lalu merinci task untuk minggu ini lengkap dengan estimasi durasi, effort, dan impact.
+* **Penjadwalan otomatis.** Task ditempatkan ke slot kosong di kalender dengan menghindari kegiatan rutin (kuliah, kerja, dan sebagainya). Jadwal disusun ulang saat ada sesi yang terlewat.
+* **Kalender mingguan dan bulanan.** Lihat sesi dan acara, pindahkan sesi, atau tambah acara sendiri.
+* **Konfirmasi sesi.** Setelah sesi berakhir, tandai Selesai atau Tidak dikerjakan. Progres task dan goal ikut diperbarui.
+* **Mood harian.** Kuesioner singkat (5 pertanyaan) untuk memperkirakan kapasitasmu hari ini dan merekomendasikan task yang sesuai.
+* **Analitik.** Sebaran task berdasarkan dampak terhadap goal dan usaha yang dibutuhkan.
+
+### Teknologi
+| Bagian | Teknologi |
+|---|---|
+| Frontend | Next.js, React, Tailwind CSS |
+| Backend | FastAPI (Python), SQLAlchemy, Alembic |
+| Database | PostgreSQL |
+| AI | Gemini (dekomposisi goal), model prediksi kapasitas dari data mood |
+| Deploy | Docker Compose + Caddy di Azure VM |
+
+Dokumentasi teknis: [Spesifikasi Proyek](PROJECT_SPECIFICATIONS.md) · [Rencana AI](AI.md) · [Keputusan Desain Penjadwalan](KEPUTUSAN_DESAIN_PENJADWALAN.md) · [Panduan Deploy](PANDUAN_DEPLOY.md)
+
+---
+
 ### Nama Produk
 GradaTim
 
