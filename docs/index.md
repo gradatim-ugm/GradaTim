@@ -23,13 +23,11 @@ Departemen Teknologi Elektro dan Teknologi Informasi, Fakultas Teknik, Universit
 * **Analitik.** Sebaran task berdasarkan dampak terhadap goal dan usaha yang dibutuhkan.
 
 ### Teknologi
-| Bagian | Teknologi |
-|---|---|
-| Frontend | Next.js, React, Tailwind CSS |
-| Backend | FastAPI (Python), SQLAlchemy, Alembic |
-| Database | PostgreSQL |
-| AI | Gemini (dekomposisi goal), model prediksi kapasitas dari data mood |
-| Deploy | Docker Compose + Caddy di Azure VM |
+* **Frontend:** Next.js, React, Tailwind CSS
+* **Backend:** FastAPI (Python), SQLAlchemy, Alembic
+* **Database:** PostgreSQL
+* **AI:** Gemini (dekomposisi goal), model prediksi kapasitas dari data mood
+* **Deploy:** Docker Compose + Caddy di Azure VM
 
 Dokumentasi teknis: [Spesifikasi Proyek](PROJECT_SPECIFICATIONS.md) · [Rencana AI](AI.md) · [Keputusan Desain Penjadwalan](KEPUTUSAN_DESAIN_PENJADWALAN.md) · [Panduan Deploy](PANDUAN_DEPLOY.md)
 
