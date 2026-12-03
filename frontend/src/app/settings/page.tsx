@@ -1,7 +1,5 @@
 ﻿"use client";
 
-import BrandLogo from "../../components/BrandLogo";
-
 import Link from "next/link";
 import {
   UserRound,
@@ -15,11 +13,15 @@ import {
   Clock3,
 } from "lucide-react";
 
+import BrandLogo from "../../components/BrandLogo";
 import DashboardLayout from "../../components/DashboardLayout";
+import PageHeader from "../../components/PageHeader";
+import {
+  Button,
+  Card,
+  Badge,
+} from "../../components/dasar";
 import { useAuth } from "../../context/AuthContext";
-
-const cardClass =
-  "rounded-xl border border-line bg-surface p-5 sm:p-7";
 
 const fieldClass =
   "w-full rounded-lg border border-line bg-sunken px-4 py-3 text-sm text-muted";
@@ -76,46 +78,25 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto min-w-0 max-w-5xl">
 
-        {/* HEADER */}
-        <header className="flex items-center justify-between border-b border-line pb-5">
-          <p className="text-xs text-muted">
-            Pengaturan Akun
-          </p>
+        {/* PAGE HEADER */}
+        <PageHeader
+          judul="Pengaturan"
+          meta="Profil, preferensi, dan privasi akun"
+        />
 
-          <div className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-accent/50 text-sm font-medium text-white">
-            {initials}
-          </div>
-        </header>
-
-        {/* PAGE TITLE */}
-        <section className="mt-7">
-          <p className="text-xs font-bold tracking-[0.12em] text-primary">
-            PENGATURAN
-          </p>
-
-          <h1 className="mt-3 text-3xl font-medium tracking-tight text-ink md:text-4xl">
-            Pengaturan Akun
-          </h1>
-
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            Kelola akun, rutinitas, dan pengalaman
-            produktivitasmu bersama GradaTim.
-          </p>
-        </section>
-
-        <div className="mt-7 space-y-5">
+        <div className="mt-6 space-y-5">
 
           {/* PROFIL SAYA */}
-          <section className={cardClass}>
+          <Card className="min-w-0 p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <UserRound
                 size={21}
                 className="shrink-0 text-primary"
               />
 
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-lg font-semibold text-ink">
                 Profil Saya
               </h2>
             </div>
@@ -125,23 +106,12 @@ export default function SettingsPage() {
             </p>
 
             <div className="mt-6 flex items-center gap-4">
-
-              {/* AVATAR */}
-              <div
-                className="flex shrink-0 items-center justify-center rounded-full bg-accent/50 text-xl font-semibold text-white"
-                style={{
-                  width: 64,
-                  height: 64,
-                  minWidth: 64,
-                  minHeight: 64,
-                }}
-              >
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-semibold text-primary sm:h-16 sm:w-16 sm:text-xl">
                 {initials}
               </div>
 
-              {/* USER INFORMATION */}
               <div className="min-w-0 flex-1">
-                <h3 className="break-words text-base font-semibold sm:text-lg">
+                <h3 className="break-words text-base font-semibold text-ink sm:text-lg">
                   {nama}
                 </h3>
 
@@ -150,21 +120,22 @@ export default function SettingsPage() {
                 </p>
 
                 {user && (
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
+                  <Badge
+                    tone="success"
+                    className="mt-2"
+                  >
                     <CheckCircle2 size={13} />
                     Akun Aktif
-                  </span>
+                  </Badge>
                 )}
               </div>
             </div>
 
-            {/* PROFILE FIELDS */}
             <div className="mt-6 grid gap-5 md:grid-cols-2">
-
               <div className="min-w-0">
                 <label
                   htmlFor="nama"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-2 block text-sm font-medium text-ink"
                 >
                   Nama Lengkap
                 </label>
@@ -180,7 +151,7 @@ export default function SettingsPage() {
               <div className="min-w-0">
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-medium"
+                  className="mb-2 block text-sm font-medium text-ink"
                 >
                   Alamat Email
                 </label>
@@ -193,24 +164,23 @@ export default function SettingsPage() {
                   className={fieldClass}
                 />
               </div>
-
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
               Informasi profil diambil dari akun yang
               terdaftar. Perubahan profil belum tersedia.
             </p>
-          </section>
+          </Card>
 
           {/* PREFERENSI PRODUKTIVITAS */}
-          <section className={cardClass}>
+          <Card className="min-w-0 p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <Clock3
                 size={21}
                 className="shrink-0 text-primary"
               />
 
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-lg font-semibold text-ink">
                 Preferensi Produktivitas
               </h2>
             </div>
@@ -225,14 +195,14 @@ export default function SettingsPage() {
               {/* KALENDER */}
               <Link
                 href="/calendar"
-                className="flex items-center gap-3 rounded-xl border border-line bg-sunken p-4 transition hover:bg-sunken"
+                className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 transition hover:bg-sunken"
               >
-                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                   <CalendarDays size={19} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="text-sm font-semibold text-ink">
                     Jadwal &amp; Rutinitas
                   </h3>
 
@@ -251,14 +221,14 @@ export default function SettingsPage() {
               {/* MOOD */}
               <Link
                 href="/mood"
-                className="flex items-center gap-3 rounded-xl border border-line bg-sunken p-4 transition hover:bg-sunken"
+                className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 transition hover:bg-sunken"
               >
-                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                   <Smile size={19} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold">
+                  <h3 className="text-sm font-semibold text-ink">
                     Mood &amp; Kondisi Harian
                   </h3>
 
@@ -275,17 +245,17 @@ export default function SettingsPage() {
               </Link>
 
             </div>
-          </section>
+          </Card>
 
           {/* PRIVASI DAN DATA */}
-          <section className={cardClass}>
+          <Card className="min-w-0 p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <ShieldCheck
                 size={21}
                 className="shrink-0 text-primary"
               />
 
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-lg font-semibold text-ink">
                 Privasi &amp; Data
               </h2>
             </div>
@@ -298,16 +268,12 @@ export default function SettingsPage() {
             <div className="mt-5 rounded-xl border border-line bg-sunken p-4">
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-sm font-semibold text-ink">
                   Persetujuan Riset
                 </h3>
 
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
-                    sudahSetuju
-                      ? "bg-primary-soft text-primary"
-                      : "bg-danger/10 text-danger"
-                  }`}
+                <Badge
+                  tone={sudahSetuju ? "success" : "danger"}
                 >
                   {sudahSetuju && (
                     <CheckCircle2 size={14} />
@@ -316,7 +282,7 @@ export default function SettingsPage() {
                   {sudahSetuju
                     ? "Sudah Disetujui"
                     : "Belum Disetujui"}
-                </span>
+                </Badge>
               </div>
 
               <div className="mt-4 border-t border-line pt-4">
@@ -324,7 +290,7 @@ export default function SettingsPage() {
                   Tanggal Persetujuan
                 </p>
 
-                <p className="mt-1 text-sm font-medium">
+                <p className="mt-1 text-sm font-medium text-ink">
                   {formatTanggal(
                     user?.persetujuan_riset_pada
                   )}
@@ -337,25 +303,25 @@ export default function SettingsPage() {
               </p>
 
             </div>
-          </section>
+          </Card>
 
           {/* TENTANG APLIKASI */}
-          <section className={cardClass}>
+          <Card className="min-w-0 p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <Info
                 size={21}
                 className="shrink-0 text-primary"
               />
 
-              <h2 className="text-lg font-semibold">
+              <h2 className="text-lg font-semibold text-ink">
                 Tentang GradaTim
               </h2>
             </div>
 
             <div className="mt-5 rounded-xl bg-sunken p-5">
-              <p className="text-xl font-bold text-primary">
+              <div className="text-xl font-bold text-primary">
                 <BrandLogo className="text-xl" />
-              </p>
+              </div>
 
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 GradaTim membantu kamu memecah tujuan
@@ -368,12 +334,11 @@ export default function SettingsPage() {
                 Dikembangkan oleh Tim GradaTim.
               </p>
             </div>
-          </section>
+          </Card>
 
           {/* KELUAR AKUN */}
-          <section className="rounded-xl border border-danger/30 bg-surface p-5 sm:p-7">
-
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <Card className="min-w-0 border-danger/30 p-5 sm:p-7">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
               <div className="flex items-start gap-3">
                 <LogOut
@@ -381,7 +346,7 @@ export default function SettingsPage() {
                   className="mt-0.5 shrink-0 text-danger"
                 />
 
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-lg font-semibold text-danger">
                     Keluar dari Akun
                   </h2>
@@ -393,17 +358,17 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <button
+              <Button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-danger/30 px-5 py-3 text-sm font-medium text-danger transition hover:bg-danger/10 sm:w-auto"
+                className="w-full shrink-0 sm:w-auto"
               >
                 <LogOut size={16} />
                 Keluar
-              </button>
+              </Button>
 
             </div>
-          </section>
+          </Card>
 
         </div>
 
