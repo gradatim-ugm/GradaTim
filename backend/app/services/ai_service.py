@@ -8,6 +8,7 @@ Dua fitur AI GradaTim:
     2. Mood Capacity (FR-6 & FR-7) — wrapper untuk model RandomForest di ai_model/.
 """
 
+import logging
 from datetime import date
 from typing import Any, Optional, TypeVar
 
@@ -52,6 +53,9 @@ def _get_client() -> OpenAI:
     return OpenAI(api_key=settings.LLM_API_KEY, base_url=settings.LLM_BASE_URL, timeout=90, max_retries=4)
 
 
+logger = logging.getLogger(__name__)
+
+
 def _panggil_llm(client: OpenAI, system_prompt: str, user_prompt: str, response_format: type[T]) -> T:
     """Satu panggilan LLM dengan structured output; semua kegagalan jadi AIServiceError."""
     try:
@@ -64,8 +68,16 @@ def _panggil_llm(client: OpenAI, system_prompt: str, user_prompt: str, response_
             response_format=response_format,
         )
     except OpenAIError as e:  # termasuk kuota habis (429), key salah, output terpotong
+        # Catat penyebab asli (401/404/429/503) supaya terlihat di log server.
+        logger.error(
+            "Panggilan LLM gagal (model=%s, status=%s): %s",
+            settings.LLM_MODEL,
+            getattr(e, "status_code", None),
+            str(e)[:500],
+        )
         raise AIServiceError("Layanan AI sedang tidak tersedia. Coba lagi sebentar lagi.") from e
     except ValidationError as e:  # JSON dari LLM tidak sesuai schema
+        logger.error("Jawaban LLM tidak sesuai schema %s: %s", response_format.__name__, str(e)[:500])
         raise AIServiceError("Format jawaban AI tidak valid. Coba lagi.") from e
 
     result = completion.choices[0].message.parsed

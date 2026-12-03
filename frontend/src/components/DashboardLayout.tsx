@@ -188,7 +188,7 @@ export default function DashboardLayout({
     <div className="min-h-dvh bg-canvas text-ink lg:h-dvh lg:overflow-hidden lg:p-3">
 
       {/* MAIN APPLICATION CONTAINER — di desktop setinggi layar; hanya area konten yang di-scroll */}
-      <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] bg-surface lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-line lg:shadow-sm">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1440px] bg-surface lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-line lg:shadow-sm">
 
         {/* RESPONSIVE SIDEBAR */}
         <Sidebar
@@ -200,7 +200,7 @@ export default function DashboardLayout({
         />
 
         {/* MAIN CONTENT AREA */}
-        <div ref={areaKontenRef} className="min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
+        <div ref={areaKontenRef} className="relative min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
 
           {/* MOBILE AND TABLET HEADER */}
           <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:hidden">
