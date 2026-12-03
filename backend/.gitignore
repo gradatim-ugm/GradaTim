@@ -17,3 +17,11 @@ htmlcov/
 dataset_personalisasi*.csv
 # Dataset tiruan hasil ai_model/personalisasi/sintetis.py (bisa dibuat ulang kapan saja)
 dataset_sintetis*.csv
+
+# Data survei mood (ai_model/latih_mood_survei.py) — ekspor Google Form, jangan di-commit
+survei_mood*.csv
+survei_tiruan*.csv
+laporan_mood/
+laporan_llm/
+laporan_llm_log.txt
+laporan_model/
