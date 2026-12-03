@@ -6,30 +6,58 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import DashboardLayout from "../../components/DashboardLayout";
-import UserAvatar from "../../components/UserAvatar";
+import PageHeader from "../../components/PageHeader";
+
+import {
+  ButtonLink,
+  Card,
+  Badge,
+  Tabs,
+  Select,
+} from "../../components/dasar";
+
 import { errorBoxClass } from "../../components/ui";
 import { toApiError, type ApiError } from "../../lib/api/client";
-import { invalidateJadwal, useGoals, useTasks } from "../../lib/api/queries";
+import {
+  invalidateJadwal,
+  useGoals,
+  useTasks,
+} from "../../lib/api/queries";
 import { updateTaskStatus } from "../../lib/api/tasks";
-import type { TaskRead, TaskStatus } from "../../lib/api/types";
-import { LABEL_STATUS_TASK, labelLevel } from "../../lib/label";
-import { formatDurasi, formatTanggal } from "../../lib/waktu";
+import type {
+  TaskRead,
+  TaskStatus,
+} from "../../lib/api/types";
+import {
+  LABEL_STATUS_TASK,
+  labelLevel,
+} from "../../lib/label";
+import {
+  formatDurasi,
+  formatTanggal,
+} from "../../lib/waktu";
 
 type Tab = "Tasks" | "Goals" | "Notes";
 
-const BELUM_DIDUKUNG = "Belum didukung backend: task dibuat dari rencana AI";
+const BELUM_DIDUKUNG =
+  "Belum didukung backend: task dibuat dari rencana AI";
 
-const WARNA_STATUS: Record<TaskStatus, string> = {
-  todo: "bg-[#F0E9DF] text-[#826049]",
-  in_progress: "bg-[#FBF0DC] text-[#7A5A1E]",
-  done: "bg-[#E2EBDD] text-[#506851]",
-};
+const TAB_ITEMS: { value: Tab; label: string }[] = [
+  { value: "Tasks", label: "Tugas" },
+  { value: "Goals", label: "Goal" },
+  { value: "Notes", label: "Catatan" },
+];
 
-const selectClass =
-  "rounded-lg border border-[#E5D9C9] bg-white px-3 py-2 text-sm outline-none focus:border-[#64765C]";
+const STATUS_OPTIONS = (
+  Object.keys(LABEL_STATUS_TASK) as TaskStatus[]
+).map((status) => ({
+  value: status,
+  label: LABEL_STATUS_TASK[status],
+}));
 
 function BarisTask({ task }: { task: TaskRead }) {
   const queryClient = useQueryClient();
+
   const ubah = useMutation<TaskRead, ApiError, TaskStatus>({
     mutationFn: async (status) => {
       try {
@@ -38,74 +66,146 @@ function BarisTask({ task }: { task: TaskRead }) {
         throw toApiError(err);
       }
     },
-    // status task dipakai kalender (status_task) & rekomendasi mood
     onSettled: () => invalidateJadwal(queryClient),
   });
 
-  const status = (ubah.isPending ? ubah.variables : task.status) as TaskStatus;
+  const status = (
+    ubah.isPending ? ubah.variables : task.status
+  ) as TaskStatus;
+
+  const statusTone =
+    status === "done"
+      ? "success"
+      : status === "in_progress"
+        ? "warning"
+        : "neutral";
 
   return (
-    <tr className="align-top hover:bg-[#FCF8F2]">
-      <td className="px-4 py-4">
-        <p className={`font-medium ${task.status === "done" ? "text-[#A49A8C] line-through" : ""}`}>
+    <div className="grid min-w-0 gap-4 border-b border-line px-4 py-5 last:border-b-0 lg:grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.7fr_minmax(130px,1fr)_auto] lg:items-start">
+      {/* INFORMASI TUGAS */}
+      <div className="min-w-0">
+        <p
+          className={`break-words font-medium ${
+            task.status === "done"
+              ? "text-subtle line-through"
+              : "text-ink"
+          }`}
+        >
           {task.nama_task}
         </p>
-        {task.deskripsi && <p className="mt-1 text-xs text-[#8B857B]">{task.deskripsi}</p>}
-        <p className="mt-1 text-xs text-[#A49A8C]">
+
+        {task.deskripsi && (
+          <p className="mt-1 break-words text-xs text-muted">
+            {task.deskripsi}
+          </p>
+        )}
+
+        <p className="mt-2 text-xs text-subtle">
           {task.deadline
-            ? `Deadline ${formatTanggal(task.deadline, { day: "numeric", month: "short" })}`
+            ? `Deadline ${formatTanggal(task.deadline, {
+                day: "numeric",
+                month: "short",
+              })}`
             : "Tanpa deadline"}
         </p>
-        {ubah.isError && <p className="mt-1 text-xs text-[#8A3B2E]">{ubah.error.message}</p>}
-      </td>
-      <td className="px-4 py-4 text-[#64675E]">{formatDurasi(task.durasi_estimasi)}</td>
-      <td className="px-4 py-4 text-[#64675E]">{labelLevel(task.tingkat_effort)}</td>
-      <td className="px-4 py-4 text-[#64675E]">{labelLevel(task.tingkat_impact)}</td>
-      <td className="px-4 py-4">
-        <select
-          value={status}
-          disabled={ubah.isPending}
-          onChange={(event) => ubah.mutate(event.target.value as TaskStatus)}
-          aria-label={`Status ${task.nama_task}`}
-          className={`rounded-full border-0 px-3 py-1.5 text-xs font-medium outline-none disabled:opacity-60 ${WARNA_STATUS[status] ?? ""}`}
+
+        {ubah.isError && (
+          <p role="alert" className="mt-2 text-xs text-danger">
+            {ubah.error.message}
+          </p>
+        )}
+      </div>
+
+      {/* ESTIMASI WAKTU */}
+      <div>
+        <p className="mb-1 text-xs text-subtle lg:hidden">
+          Estimasi Waktu
+        </p>
+        <p className="text-sm text-muted">
+          {formatDurasi(task.durasi_estimasi)}
+        </p>
+      </div>
+
+      {/* EFFORT */}
+      <div>
+        <p className="mb-1 text-xs text-subtle lg:hidden">
+          Effort
+        </p>
+        <p className="text-sm text-muted">
+          {labelLevel(task.tingkat_effort)}
+        </p>
+      </div>
+
+      {/* IMPACT */}
+      <div>
+        <p className="mb-1 text-xs text-subtle lg:hidden">
+          Impact
+        </p>
+        <p className="text-sm text-muted">
+          {labelLevel(task.tingkat_impact)}
+        </p>
+      </div>
+
+      {/* STATUS */}
+      <div className="min-w-0">
+        <p className="mb-2 text-xs text-subtle lg:hidden">
+          Status Tugas
+        </p>
+
+        <Badge tone={statusTone}>
+          {LABEL_STATUS_TASK[status]}
+        </Badge>
+
+        {ubah.isPending ? (
+          <p
+            role="status"
+            className="mt-2 text-xs text-muted"
+          >
+            Menyimpan...
+          </p>
+        ) : (
+          <Select<TaskStatus>
+            options={STATUS_OPTIONS}
+            value={status}
+            onChange={(value) => ubah.mutate(value)}
+            label={`Status ${task.nama_task}`}
+            className="mt-2 w-full"
+          />
+        )}
+      </div>
+
+      {/* AKSI */}
+      <div className="flex items-center justify-end gap-1">
+        <button
+          type="button"
+          disabled
+          title={BELUM_DIDUKUNG}
+          aria-label={`Edit ${task.nama_task} (belum didukung)`}
+          className="cursor-not-allowed rounded-lg p-2 text-subtle"
         >
-          {(Object.keys(LABEL_STATUS_TASK) as TaskStatus[]).map((s) => (
-            <option key={s} value={s}>
-              {LABEL_STATUS_TASK[s]}
-            </option>
-          ))}
-        </select>
-      </td>
-      <td className="px-4 py-4">
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            disabled
-            title={BELUM_DIDUKUNG}
-            aria-label={`Edit ${task.nama_task} (belum didukung)`}
-            className="cursor-not-allowed rounded-lg p-2 text-[#C9BFB2]"
-          >
-            <Pencil size={17} />
-          </button>
-          <button
-            type="button"
-            disabled
-            title={BELUM_DIDUKUNG}
-            aria-label={`Hapus ${task.nama_task} (belum didukung)`}
-            className="cursor-not-allowed rounded-lg p-2 text-[#C9BFB2]"
-          >
-            <Trash2 size={17} />
-          </button>
-        </div>
-      </td>
-    </tr>
+          <Pencil size={17} />
+        </button>
+
+        <button
+          type="button"
+          disabled
+          title={BELUM_DIDUKUNG}
+          aria-label={`Hapus ${task.nama_task} (belum didukung)`}
+          className="cursor-not-allowed rounded-lg p-2 text-subtle"
+        >
+          <Trash2 size={17} />
+        </button>
+      </div>
+    </div>
   );
 }
 
 function TabTasks() {
   const goals = useGoals();
+
   const [idGoal, setIdGoal] = useState<number | "">("");
   const [status, setStatus] = useState<TaskStatus | "">("");
+
   const filter = useMemo(
     () => ({
       ...(idGoal !== "" ? { id_goal: idGoal } : {}),
@@ -113,91 +213,132 @@ function TabTasks() {
     }),
     [idGoal, status]
   );
+
   const tasks = useTasks(filter);
+
+  const goalOptions = [
+    { value: "", label: "Semua goal" },
+    ...(goals.data ?? []).map((goal) => ({
+      value: String(goal.id_goal),
+      label: goal.judul_goal,
+    })),
+  ];
+
+  const statusOptions: {
+    value: TaskStatus | "";
+    label: string;
+  }[] = [
+    { value: "", label: "Semua status" },
+    ...STATUS_OPTIONS,
+  ];
+
+  const filterAktif = idGoal !== "" || status !== "";
 
   return (
     <>
+      {/* FILTER */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <select
-          value={idGoal}
-          onChange={(event) => setIdGoal(event.target.value === "" ? "" : Number(event.target.value))}
-          aria-label="Filter goal"
-          className={selectClass}
-        >
-          <option value="">Semua goal</option>
-          {(goals.data ?? []).map((g) => (
-            <option key={g.id_goal} value={g.id_goal}>
-              {g.judul_goal}
-            </option>
-          ))}
-        </select>
-        <select
+        <Select<string>
+          options={goalOptions}
+          value={String(idGoal)}
+          onChange={(value) =>
+            setIdGoal(value === "" ? "" : Number(value))
+          }
+          label="Filter goal"
+          className="w-full sm:w-56"
+        />
+
+        <Select<TaskStatus | "">
+          options={statusOptions}
           value={status}
-          onChange={(event) => setStatus(event.target.value as TaskStatus | "")}
-          aria-label="Filter status"
-          className={selectClass}
-        >
-          <option value="">Semua status</option>
-          {(Object.keys(LABEL_STATUS_TASK) as TaskStatus[]).map((s) => (
-            <option key={s} value={s}>
-              {LABEL_STATUS_TASK[s]}
-            </option>
-          ))}
-        </select>
-        {tasks.data && <span className="text-sm text-[#8B857B]">{tasks.data.length} task</span>}
+          onChange={setStatus}
+          label="Filter status"
+          className="w-full sm:w-44"
+        />
+
+        {tasks.data && (
+          <span className="text-sm text-muted">
+            {tasks.data.length} tugas
+          </span>
+        )}
+
+        {filterAktif && (
+          <button
+            type="button"
+            onClick={() => {
+              setIdGoal("");
+              setStatus("");
+            }}
+            className="rounded-lg px-3 py-2 text-sm font-medium text-primary hover:bg-primary-soft"
+          >
+            Reset filter
+          </button>
+        )}
       </div>
 
+      {/* ERROR */}
       {tasks.isError && (
         <p role="alert" className={`mt-4 ${errorBoxClass}`}>
           {tasks.error.message}
         </p>
       )}
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-[#E7DBCC] bg-white">
-        <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-          <thead className="bg-[#F1EADF]">
-            <tr>
-              <th className="px-4 py-4 font-semibold">Task</th>
-              <th className="px-4 py-4 font-semibold">Est. Time</th>
-              <th className="px-4 py-4 font-semibold">Effort</th>
-              <th className="px-4 py-4 font-semibold">Impact</th>
-              <th className="px-4 py-4 font-semibold">Status</th>
-              <th className="px-4 py-4 text-right font-semibold">Aksi</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#EEE6DA]">
-            {tasks.isPending ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#8B857B]">
-                  Memuat...
-                </td>
-              </tr>
-            ) : (tasks.data ?? []).length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#8B857B]">
-                  {idGoal !== "" || status !== "" ? (
-                    "Tidak ada task yang cocok dengan filter."
-                  ) : (
-                    <>
-                      Belum ada task. Task dibuat oleh AI dari goal-mu —{" "}
-                      <Link href="/planning/step-1" className="font-medium text-[#506851] underline">
-                        buat rencana baru
-                      </Link>
-                      .
-                    </>
-                  )}
-                </td>
-              </tr>
-            ) : (
-              (tasks.data ?? []).map((task) => <BarisTask key={task.id_task} task={task} />)
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* DAFTAR TUGAS */}
+      {tasks.isPending ? (
+        <Card className="mt-5">
+          <p className="py-8 text-center text-sm text-muted">
+            Memuat tugas...
+          </p>
+        </Card>
+      ) : !tasks.isError &&
+        (tasks.data ?? []).length === 0 ? (
+        <Card className="mt-5">
+          <div className="py-8 text-center">
+            <h2 className="text-base font-semibold text-ink">
+              {filterAktif
+                ? "Tidak ada tugas yang cocok"
+                : "Belum ada tugas"}
+            </h2>
 
-      <p className="mt-3 text-xs text-[#8B857B]">
-        Status juga diperbarui otomatis saat sesi task dikonfirmasi di kalender; perubahan manual di sini akan
-        dihitung ulang begitu ada sesi task itu yang dikonfirmasi.
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+              {filterAktif
+                ? "Coba ubah filter untuk menemukan tugas lainnya."
+                : "Buat rencana baru agar AI dapat membagi goal-mu menjadi tugas-tugas kecil."}
+            </p>
+
+            {!filterAktif && (
+              <div className="mt-5">
+                <ButtonLink href="/planning/step-1">
+                  <Plus size={16} />
+                  Buat Rencana Baru
+                </ButtonLink>
+              </div>
+            )}
+          </div>
+        </Card>
+      ) : (tasks.data ?? []).length > 0 ? (
+        <div className="mt-5 rounded-xl border border-line bg-surface">
+          {/* HEADER DAFTAR DESKTOP */}
+          <div className="hidden grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.7fr_minmax(130px,1fr)_auto] gap-4 rounded-t-xl border-b border-line bg-sunken px-4 py-4 text-sm font-semibold text-ink lg:grid">
+            <span>Tugas</span>
+            <span>Estimasi</span>
+            <span>Effort</span>
+            <span>Impact</span>
+            <span>Status</span>
+            <span className="min-w-16 text-right">Aksi</span>
+          </div>
+
+          {(tasks.data ?? []).map((task) => (
+            <BarisTask key={task.id_task} task={task} />
+          ))}
+        </div>
+      ) : null}
+
+      <p className="mt-4 text-xs leading-relaxed text-muted">
+        Status juga diperbarui otomatis saat sesi task
+        dikonfirmasi di kalender; perubahan manual di sini
+        akan dihitung ulang begitu ada sesi task itu yang
+        dikonfirmasi.
       </p>
     </>
   );
@@ -205,7 +346,17 @@ function TabTasks() {
 
 function TabGoals() {
   const goals = useGoals();
-  if (goals.isPending) return <p className="mt-6 text-sm text-[#8B857B]">Memuat...</p>;
+
+  if (goals.isPending) {
+    return (
+      <Card className="mt-6">
+        <p className="py-6 text-center text-sm text-muted">
+          Memuat goal...
+        </p>
+      </Card>
+    );
+  }
+
   if (goals.isError) {
     return (
       <p role="alert" className={`mt-6 ${errorBoxClass}`}>
@@ -213,20 +364,50 @@ function TabGoals() {
       </p>
     );
   }
+
   if (goals.data.length === 0) {
-    return <p className="mt-6 text-sm text-[#8B857B]">Belum ada goal.</p>;
+    return (
+      <Card className="mt-6">
+        <div className="py-8 text-center">
+          <h2 className="font-semibold text-ink">
+            Belum ada goal
+          </h2>
+
+          <p className="mt-2 text-sm text-muted">
+            Mulai perjalananmu dengan membuat goal pertama.
+          </p>
+
+          <div className="mt-5">
+            <ButtonLink href="/planning/step-1">
+              <Plus size={16} />
+              Buat Rencana Baru
+            </ButtonLink>
+          </div>
+        </div>
+      </Card>
+    );
   }
+
   return (
-    <ul className="mt-6 divide-y divide-[#EEE6DA] rounded-xl border border-[#E7DBCC] bg-white">
-      {goals.data.map((g) => (
-        <li key={g.id_goal}>
+    <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+      {goals.data.map((goal) => (
+        <li key={goal.id_goal}>
           <Link
-            href={`/goals/${g.id_goal}`}
-            className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#FCF8F2]"
+            href={`/goals/${goal.id_goal}`}
+            className="flex flex-col gap-2 px-5 py-4 transition hover:bg-sunken sm:flex-row sm:items-center sm:justify-between"
           >
-            <span className="font-medium">{g.judul_goal}</span>
-            <span className="shrink-0 text-xs text-[#8B857B]">
-              {g.deadline ? `Deadline ${formatTanggal(g.deadline, { day: "numeric", month: "short", year: "numeric" })}` : ""}
+            <span className="min-w-0 break-words font-medium text-ink">
+              {goal.judul_goal}
+            </span>
+
+            <span className="text-xs text-muted sm:shrink-0">
+              {goal.deadline
+                ? `Deadline ${formatTanggal(goal.deadline, {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}`
+                : "Tanpa deadline"}
             </span>
           </Link>
         </li>
@@ -235,64 +416,64 @@ function TabGoals() {
   );
 }
 
+function TabNotes() {
+  return (
+    <Card className="mt-6">
+      <div className="py-8 text-center">
+        <h2 className="font-semibold text-ink">
+          Catatan belum tersedia
+        </h2>
+
+        <p className="mt-2 text-sm text-muted">
+          Fitur catatan akan diimplementasikan pada tahap
+          berikutnya.
+        </p>
+      </div>
+    </Card>
+  );
+}
+
 export default function TasksPage() {
   const [activeTab, setActiveTab] = useState<Tab>("Tasks");
 
+  const goals = useGoals();
+  const tasks = useTasks({});
+
+  const meta =
+    goals.data && tasks.data
+      ? `${goals.data.length} goal · ${tasks.data.length} tugas`
+      : undefined;
+
   return (
     <DashboardLayout>
-      <div className="mx-auto max-w-6xl">
-        {/* TOP BAR */}
-        <header className="flex items-center justify-between border-b border-[#E9E0D4] pb-5">
-          <p className="text-xs text-[#8B857B]">Task Management</p>
-          <UserAvatar />
-        </header>
+      <div className="mx-auto min-w-0 max-w-6xl">
+        {/* HEADER */}
+        <PageHeader
+          judul="Tugas"
+          meta={meta}
+          aksi={
+            <ButtonLink href="/planning/step-1">
+              <Plus size={17} />
+              Buat Rencana Baru
+            </ButtonLink>
+          }
+        />
 
-        {/* PAGE HEADING */}
-        <section className="mt-7">
-          <p className="text-xs font-bold tracking-[0.12em] text-[#506851]">TUGAS</p>
-          <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">Kelola Tugas &amp; Target</h1>
-          <p className="mt-3 text-sm text-[#8B857B]">Prioritaskan aktivitas yang mendukung tujuanmu.</p>
+        {/* TABS */}
+        <section className="mt-6">
+          <Tabs<Tab>
+            items={TAB_ITEMS}
+            value={activeTab}
+            onChange={setActiveTab}
+            label="Kategori tugas"
+            className="max-w-full"
+          />
         </section>
 
-        {/* TABS AND ADD BUTTON */}
-        <section className="mt-7 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex gap-3" role="tablist">
-            {(["Tasks", "Goals", "Notes"] as Tab[]).map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab}
-                onClick={() => setActiveTab(tab)}
-                className={`rounded-full px-5 py-2 text-sm font-medium ${
-                  activeTab === tab
-                    ? "bg-[#F0C4A4] text-[#45382E]"
-                    : "bg-[#ECE9E1] text-[#57564F] hover:bg-[#E2DDD3]"
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            disabled
-            title={BELUM_DIDUKUNG}
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-[#D8CBBE] px-5 py-3 text-sm font-medium text-white"
-          >
-            <Plus size={16} />
-            Tambah Tugas
-          </button>
-        </section>
-
+        {/* CONTENT */}
         {activeTab === "Tasks" && <TabTasks />}
         {activeTab === "Goals" && <TabGoals />}
-        {activeTab === "Notes" && (
-          <div className="mt-6 rounded-xl border border-dashed border-[#D8CBB9] p-8 text-center text-sm text-[#8B857B]">
-            Fitur Notes akan diimplementasikan pada tahap berikutnya.
-          </div>
-        )}
+        {activeTab === "Notes" && <TabNotes />}
       </div>
     </DashboardLayout>
   );
