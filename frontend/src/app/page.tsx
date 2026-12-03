@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Target } from "lucide-react";
 
 import DashboardLayout from "../components/DashboardLayout";
 import PageHeader from "../components/PageHeader";
@@ -31,6 +31,7 @@ import {
 } from "../lib/sesi";
 import {
   NAMA_HARI,
+  NAMA_HARI_PENDEK,
   awalMinggu,
   formatTanggal,
   hariIniWib,
@@ -215,228 +216,142 @@ export default function Home() {
           )}
         </div>
 
-        {/* PRIORITAS UTAMA */}
-        <PrioritasUtama />
-
-        {/* STATISTIK */}
-        <section className="grid gap-4 sm:grid-cols-2">
-          <Card className="p-5">
-            <p className="text-sm text-muted">
-              Sesi Minggu Ini
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-primary">
-              {jadwal.isPending || jadwal.isError
-                ? "—"
-                : `${progresSesi}%`}
-            </p>
-
-            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-sunken">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{ width: `${progresSesi}%` }}
-              />
-            </div>
-
-            <p className="mt-3 text-xs text-muted">
-              {jadwal.isPending
-                ? "Memuat data sesi..."
-                : jadwal.isError
-                  ? "Data sesi belum tersedia"
-                  : `${sesiSelesai} dari ${sesiMingguIni.length} sesi selesai`}
-            </p>
-          </Card>
-
-          <Card className="p-5">
-            <p className="text-sm text-muted">
-              Tugas Selesai
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-primary">
-              {tasks.isPending || tasks.isError
-                ? "—"
-                : `${taskSelesai} dari ${totalTask}`}
-            </p>
-
-            <p className="mt-3 text-xs text-muted">
-              {tasks.isPending
-                ? "Memuat data tugas..."
-                : tasks.isError
-                  ? "Data tugas belum tersedia"
-                  : "Total tugas dari seluruh goal."}
-            </p>
-          </Card>
-        </section>
-
-        {/* SESI HARI INI DAN RINGKASAN MINGGUAN */}
-        <section className="grid items-start gap-4 md:grid-cols-2">
-
-          {/* SESI HARI INI */}
-          <Card
-            className="min-w-0 p-5"
-          >
-            <h2 className="text-lg font-semibold text-ink">
-              Sesi Hari Ini
-            </h2>
-
-            <p className="mt-1 text-sm text-muted">
-              Jadwal aktivitas yang perlu kamu kerjakan.
-            </p>
-
-            <div className="mt-5 space-y-3">
-              {jadwal.isPending ? (
+        {/* RENCANA SAYA: goal ditaruh di atas sebagai pengingat tujuan */}
+        <Card className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
+                <Target size={18} />
+              </span>
+              <div>
+                <h2 className="text-lg font-semibold text-ink">Rencana Saya</h2>
                 <p className="text-sm text-muted">
-                  Memuat jadwal...
+                  {goals.isSuccess && daftarGoal.length > 0
+                    ? `${daftarGoal.length} goal sedang kamu kejar`
+                    : "Goal yang sedang kamu kejar"}
                 </p>
-              ) : jadwal.isError ? (
-                <p className="text-sm text-danger">
-                  Jadwal belum dapat dimuat.
-                </p>
-              ) : sesiHariIni.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-line bg-surface p-5 text-center">
-                  <p className="text-sm font-medium text-ink">
-                    {kataKunci
-                      ? "Tidak ada sesi yang cocok"
-                      : "Belum ada sesi hari ini"}
-                  </p>
-
-                  {!kataKunci && (
-                    <p className="mt-2 text-xs text-muted">
-                      Lihat kalender atau buat rencana baru
-                      untuk memulai aktivitasmu.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                sesiHariIni.map((s) => (
-                  <SesiCard
-                    key={s.id_jadwal}
-                    sesi={s}
-                    sekarang={sekarang}
-                  />
-                ))
-              )}
+              </div>
             </div>
-
-            <Link
-              href="/planning/step-1"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-primary transition hover:border-primary"
-            >
-              <Plus size={16} />
-              Buat Rencana Baru
-            </Link>
-          </Card>
-
-          {/* RINGKASAN MINGGUAN */}
-          <Card className="p-5">
-            <h2 className="text-lg font-semibold text-ink">
-              Ringkasan Mingguan
-            </h2>
-
-            <p className="mt-1 text-sm text-muted">
-              Progres sesi setiap hari dalam minggu ini.
-            </p>
-
-            <div className="mt-5 space-y-2">
-              {jadwal.isPending ? (
-                <p className="text-sm text-muted">
-                  Memuat ringkasan...
-                </p>
-              ) : jadwal.isError ? (
-                <p className="text-sm text-danger">
-                  Ringkasan belum dapat dimuat.
-                </p>
-              ) : (
-                ringkasan.map((hari, indeks) => (
-                  <div
-                    key={hari.tanggal}
-                    className={`flex items-center justify-between gap-3 rounded-lg border px-4 py-3 ${
-                      hari.tanggal === hariIni
-                        ? "border-primary/60 bg-primary-soft"
-                        : "border-line bg-sunken"
-                    }`}
-                  >
-                    <span className="text-sm font-medium text-ink">
-                      {NAMA_HARI[indeks]}
-                    </span>
-
-                    <span className="text-right text-sm text-muted">
-                      {hari.total === 0
-                        ? "Tidak ada sesi"
-                        : `${hari.selesai}/${hari.total} sesi selesai`}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <Link
-              href="/calendar"
-              className="mt-5 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-primary-hover"
-            >
-              Lihat Kalender →
-            </Link>
-          </Card>
-        </section>
-
-        {/* RENCANA SAYA */}
-        <section>
-          <div>
-            <h2 className="text-lg font-semibold text-ink">
-              Rencana Saya
-            </h2>
-
-            <p className="mt-1 text-sm text-muted">
-              Goal yang sedang kamu kejar.
-            </p>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-5">
             {goals.isPending ? (
-              <p className="text-sm text-muted">
-                Memuat rencana...
-              </p>
+              <p className="text-sm text-muted">Memuat rencana...</p>
             ) : goals.isError ? (
               <p role="alert" className={errorBoxClass}>
                 {goals.error.message}
               </p>
             ) : daftarGoal.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center">
+              <div className="rounded-xl border border-dashed border-line bg-sunken p-6 text-center">
                 <p className="font-medium text-ink">
-                  {kataKunci
-                    ? "Tidak ada goal yang cocok."
-                    : "Belum ada rencana"}
+                  {kataKunci ? "Tidak ada goal yang cocok." : "Belum ada rencana"}
                 </p>
-
                 {!kataKunci && (
-                  <>
-                    <p className="mt-2 text-sm text-muted">
-                      Buat goal pertamamu dan susun rencana
-                      dengan bantuan AI.
-                    </p>
-
-                    <Link
-                      href="/planning/step-1"
-                      className="mt-5 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-medium text-white transition hover:bg-primary-hover"
-                    >
-                      <Plus size={16} />
-                      Buat Rencana Baru
-                    </Link>
-                  </>
+                  <Link
+                    href="/planning/step-1"
+                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
+                  >
+                    <Plus size={16} />
+                    Buat rencana pertama
+                  </Link>
                 )}
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {daftarGoal.map((g) => (
-                  <KartuGoal
-                    key={g.id_goal}
-                    goal={g}
-                    hariIni={hariIni}
-                  />
+                  <KartuGoal key={g.id_goal} goal={g} hariIni={hariIni} />
                 ))}
               </div>
             )}
           </div>
+        </Card>
+
+        {/* HARI INI + MINGGU INI */}
+        <section className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4">
+            <Card className="min-w-0 p-5">
+              <h2 className="text-lg font-semibold text-ink">Sesi Hari Ini</h2>
+
+              <div className="mt-4 space-y-3">
+                {jadwal.isPending ? (
+                  <p className="text-sm text-muted">Memuat jadwal...</p>
+                ) : jadwal.isError ? (
+                  <p className="text-sm text-danger">Jadwal belum dapat dimuat.</p>
+                ) : sesiHariIni.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-line bg-sunken p-5 text-center">
+                    <p className="text-sm font-medium text-ink">
+                      {kataKunci ? "Tidak ada sesi yang cocok" : "Tidak ada sesi hari ini"}
+                    </p>
+                  </div>
+                ) : (
+                  sesiHariIni.map((s) => (
+                    <SesiCard key={s.id_jadwal} sesi={s} sekarang={sekarang} />
+                  ))
+                )}
+              </div>
+            </Card>
+
+            <PrioritasUtama />
+          </div>
+
+          <Card className="min-w-0 p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-lg font-semibold text-ink">Minggu Ini</h2>
+              {!jadwal.isPending && !jadwal.isError && sesiMingguIni.length > 0 && (
+                <span className="text-sm font-semibold text-primary">{progresSesi}%</span>
+              )}
+            </div>
+
+            {jadwal.isPending ? (
+              <p className="mt-4 text-sm text-muted">Memuat ringkasan...</p>
+            ) : jadwal.isError ? (
+              <p className="mt-4 text-sm text-danger">Ringkasan belum dapat dimuat.</p>
+            ) : (
+              <>
+                <div className="mt-4 grid grid-cols-7 gap-1.5">
+                  {ringkasan.map((hari, indeks) => {
+                    const hariIniKah = hari.tanggal === hariIni;
+                    const lengkap = hari.total > 0 && hari.selesai === hari.total;
+                    return (
+                      <div
+                        key={hari.tanggal}
+                        title={`${NAMA_HARI[indeks]}: ${hari.total === 0 ? "tidak ada sesi" : `${hari.selesai}/${hari.total} sesi selesai`}`}
+                        className={`flex flex-col items-center gap-1 rounded-lg border px-1 py-2 ${
+                          hariIniKah ? "border-primary bg-primary-soft" : "border-line bg-sunken"
+                        }`}
+                      >
+                        <span className={`text-xs ${hariIniKah ? "font-semibold text-primary" : "text-muted"}`}>
+                          {NAMA_HARI_PENDEK[indeks]}
+                        </span>
+                        <span
+                          className={`text-sm font-semibold ${
+                            hari.total === 0 ? "text-subtle" : lengkap ? "text-primary" : "text-ink"
+                          }`}
+                        >
+                          {hari.total === 0 ? "–" : `${hari.selesai}/${hari.total}`}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-5 h-2 overflow-hidden rounded-full bg-sunken">
+                  <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${progresSesi}%` }} />
+                </div>
+                <p className="mt-2 text-sm text-muted">
+                  {sesiSelesai} dari {sesiMingguIni.length} sesi selesai
+                  {tasks.isSuccess && totalTask > 0 && ` · ${taskSelesai}/${totalTask} tugas selesai`}
+                </p>
+              </>
+            )}
+
+            <Link
+              href="/calendar"
+              className="mt-5 inline-flex w-full items-center justify-center rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-primary transition hover:border-primary"
+            >
+              Buka Kalender
+            </Link>
+          </Card>
         </section>
       </div>
     </DashboardLayout>
