@@ -112,8 +112,8 @@ Selain itu, ada beberapa fitur pendukung:
 
 ## Peran kecerdasan buatan
 
-GradaTim memakai dua komponen AI dengan tugas yang berbeda. Singkatnya: **LLM merencanakan, model kami
-mempersonalisasi.**
+GradaTim memakai tiga komponen AI dengan tugas yang berbeda. Singkatnya: **LLM merencanakan, model mood
+menakar kapasitas harian, model personalisasi menyesuaikan dengan kebiasaan pengguna.**
 
 ### 1. Perencana berbasis LLM
 
@@ -129,24 +129,43 @@ yang penting:
 - **Tidak terikat satu penyedia.** Penyedia atau model AI bisa diganti lewat konfigurasi tanpa
   mengubah kode.
 
-### 2. Model personalisasi
+Perencana ini sudah divalidasi dengan 17 kasus uji (goal biasa, deadline dekat, goal samar, waktu luang
+sangat sempit, progres tertinggal, dan lain-lain). Semua keluaran mentah yang berhasil dari Gemini
+mematuhi aturan rencana (24 dari 24 panggilan), dan dua penilai manusia memberi rata-rata **4,18 dari 5**
+untuk relevansi, kejelasan langkah, kewajaran, dan urutan task (`backend/scripts/validasi_planner.py`).
+
+### 2. Model mood
+
+Dari lima jawaban kuesioner, model mood menentukan kapasitas hari itu: **rendah, sedang, atau tinggi**
+(maksimal 2, 4, atau 6 task). Kapasitas ini membatasi berapa banyak task yang disarankan dikerjakan hari ini.
+
+Model yang dipakai saat ini adalah *baseline* (random forest) yang dilatih dari data sintetis. Survei mood
+dan jumlah task yang benar-benar selesai sedang dikumpulkan dari responden nyata. Skrip
+`backend/ai_model/latih_mood_survei.py` akan melatih ulang dari data itu, dan model baru hanya dipakai
+kalau terbukti lebih baik dari aturan skor sederhana.
+
+### 3. Model personalisasi
 
 LLM tahu cara memecah target, tetapi tidak tahu kebiasaan masing-masing orang. Ada yang produktif
 pagi hari, ada yang baru bisa fokus malam hari. Model personalisasi kami belajar dari data penggunaan
 GradaTim sendiri untuk memperkirakan **seberapa besar peluang sebuah sesi benar-benar dikerjakan**,
 berdasarkan jam, hari, beratnya task, dan kondisi mood hari itu.
 
-Model ini dipakai di dua tempat: memilih slot jadwal yang paling mungkin dikerjakan, dan
-mengurutkan saran task harian. Selama data belum cukup, aplikasi memakai aturan sederhana
-(*cold start*), jadi pengguna awal tetap mendapat jadwal yang wajar.
+Model ini dipakai di dua tempat: memilih slot jadwal yang paling mungkin dikerjakan (varian A, tanpa
+mood), dan mengurutkan saran task harian (varian B, dengan mood).
+
+**Status saat ini:** model yang berjalan adalah *baseline* yang dilatih dari data sintetis, agar seluruh
+alur bisa dicoba sejak awal. Aplikasi sudah merekam data penggunaan (konfirmasi setiap sesi: dikerjakan
+atau tidak) untuk melatih ulang model dari data pengguna sungguhan.
 
 Kami juga menetapkan aturan evaluasi sejak awal. Data latih dan uji dipisah menurut waktu, bukan
-acak. Model hanya dipakai kalau mengalahkan dua pembanding sederhana. Kalau tidak, hasil itu tetap
-kami laporkan apa adanya. Rinciannya ada di [docs/AI.md](docs/AI.md).
+acak. Model hasil latih ulang hanya menggantikan baseline kalau mengalahkan dua pembanding sederhana
+(rata-rata tiap pengguna dan aturan heuristik). Kalau tidak, hasil itu tetap kami laporkan apa adanya.
+Rinciannya ada di [docs/AI.md](docs/AI.md).
 
 ## Data pengguna dan etika riset
 
-Model personalisasi dilatih dari data peserta uji coba, jadi kami memperlakukan data itu dengan hati-hati:
+Model personalisasi akan dilatih ulang dari data peserta uji coba, jadi kami memperlakukan data itu dengan hati-hati:
 
 - **Persetujuan eksplisit.** Setelah mendaftar, pengguna membaca penjelasan pemakaian data dan harus
   menyetujuinya sebelum memakai aplikasi. Waktu persetujuan dicatat di server. Data pengguna yang
@@ -166,6 +185,7 @@ flowchart LR
     U --> BE["Backend API<br/>FastAPI"]
     BE --> DB[("PostgreSQL")]
     BE --> LLM["Google Gemini<br/>(perencana)"]
+    BE --> MM["Model mood"]
     BE --> M["Model personalisasi"]
 ```
 
@@ -174,7 +194,7 @@ flowchart LR
 | Frontend | Next.js 16, React 19, Tailwind CSS 4, TanStack Query |
 | Backend | Python 3.11, FastAPI, SQLAlchemy, Alembic (migrasi database), Pydantic |
 | Database | PostgreSQL |
-| AI | Google Gemini lewat API yang kompatibel dengan OpenAI; logistic regression untuk personalisasi |
+| AI | Google Gemini lewat API yang kompatibel dengan OpenAI; scikit-learn: random forest (mood), logistic regression dan gradient boosting (personalisasi) |
 | Deploy uji coba | Vercel (frontend), Render (backend), Neon (database) |
 | Deploy presentasi | VM Azure: Docker Compose dengan Caddy sebagai reverse proxy (HTTPS otomatis) |
 
@@ -183,7 +203,7 @@ komputer pengguna.
 
 ## Kualitas dan pengujian
 
-- **Lebih dari 400 tes otomatis** untuk backend: autentikasi, penjadwal, deteksi bentrok, rekomendasi
+- **Sekitar 500 tes otomatis** untuk backend: autentikasi, penjadwal, deteksi bentrok, rekomendasi
   mood, ekspor dataset, dan lain-lain. Semua tes memakai AI tiruan, sehingga tidak bergantung pada kuota
   atau koneksi internet.
 - **Continuous integration** di GitHub Actions untuk setiap pull request:
