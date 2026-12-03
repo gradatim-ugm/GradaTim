@@ -32,11 +32,11 @@ export default function AuthShell({
   footer: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[#E9E6DF] p-3 text-[#30312B] sm:p-5">
-      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1600px] overflow-hidden rounded-2xl bg-[#FBF7EF] shadow-sm sm:min-h-[calc(100vh-40px)] lg:grid-cols-[53%_47%]">
+    <main className="min-h-screen bg-canvas p-3 text-ink sm:p-5">
+      <div className="mx-auto grid min-h-[calc(100vh-24px)] max-w-[1600px] overflow-hidden rounded-xl bg-sunken shadow-sm sm:min-h-[calc(100vh-40px)] lg:grid-cols-[53%_47%]">
 
         {/* LEFT SIDE - BRANDING */}
-        <section className="hidden flex-col justify-center bg-gradient-to-br from-[#E6E9D9] to-[#F5EEE1] px-12 py-16 lg:flex xl:px-20">
+        <section className="hidden flex-col justify-center bg-gradient-to-br from-primary-soft to-sunken px-12 py-16 lg:flex xl:px-20">
           <div className="max-w-xl">
 
             <BrandLogo className="text-2xl" />
@@ -52,7 +52,7 @@ export default function AuthShell({
               </span>
             </h2>
 
-            <p className="mt-7 max-w-md text-sm leading-relaxed text-[#827D73]">
+            <p className="mt-7 max-w-md text-sm leading-relaxed text-muted">
               Kelola jadwal, tugas, dan target belajar
               dengan lebih terarah dan terukur.
             </p>
@@ -63,7 +63,7 @@ export default function AuthShell({
         {/* RIGHT SIDE - AUTH FORM */}
         <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12">
 
-          <div className="w-full max-w-md rounded-2xl border border-[#E5D9C9] bg-[#FFFCF7] p-6 sm:p-9">
+          <div className="w-full max-w-md rounded-xl border border-line bg-surface p-6 sm:p-9">
 
             {/* MOBILE BRAND */}
             <div className="mb-7 lg:hidden">
@@ -74,7 +74,7 @@ export default function AuthShell({
               {title}
             </h1>
 
-            <p className="mt-3 text-sm leading-relaxed text-[#8B857B]">
+            <p className="mt-3 text-sm leading-relaxed text-muted">
               {subtitle}
             </p>
 
@@ -82,7 +82,7 @@ export default function AuthShell({
               {children}
             </div>
 
-            <div className="mt-6 text-center text-sm text-[#8B857B]">
+            <div className="mt-6 text-center text-sm text-muted">
               {footer}
             </div>
 

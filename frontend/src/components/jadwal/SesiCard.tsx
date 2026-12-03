@@ -14,14 +14,14 @@ import PindahSesiModal from "./PindahSesiModal";
 /** Warna kartu/blok per keadaan sesi (dipakai juga oleh grid kalender). */
 export function gayaSesi(sesi: SesiRead, sekarang: Date): string {
   const aksi = aksiSesi(sesi, sekarang);
-  if (sesi.status === "selesai") return "border-[#82947B] bg-[#DCE7D5] text-[#3E5340]";
+  if (sesi.status === "selesai") return "border-primary/60 bg-primary-soft text-primary-hover";
   // dilewati, atau terlewat tanpa konfirmasi sampai batas 48 jam habis → redup
   if (sesi.status === "dilewati" || aksi.lewatBatas) {
-    return "border-[#D8CFC3] bg-[#F1ECE4] text-[#8B857B]";
+    return "border-line bg-sunken text-muted";
   }
-  if (aksi.perluKonfirmasi && !aksi.berlangsung) return "border-[#D9A441] bg-[#FBF0DC] text-[#6B4E12]";
-  if (aksi.berlangsung) return "border-[#506851] bg-[#E8EFE4] text-[#30312B] ring-1 ring-[#506851]";
-  return "border-[#B9C7B1] bg-[#F1F5EE] text-[#30312B]";
+  if (aksi.perluKonfirmasi && !aksi.berlangsung) return "border-accent bg-warning/10 text-warning";
+  if (aksi.berlangsung) return "border-primary bg-primary-soft text-ink ring-1 ring-primary";
+  return "border-primary/30 bg-primary-soft text-ink";
 }
 
 function labelKeadaan(sesi: SesiRead, sekarang: Date): string {
@@ -75,7 +75,7 @@ export default function SesiCard({
             {sesi.dipindah && " · dipindah"}
           </p>
           {sisaJam !== null && sisaJam <= SISA_JAM_PERINGATAN && (
-            <p className="mt-0.5 text-xs font-semibold text-[#8A3B2E]">
+            <p className="mt-0.5 text-xs font-semibold text-danger">
               Batas konfirmasi {sisaJam} jam lagi
             </p>
           )}
@@ -93,7 +93,7 @@ export default function SesiCard({
                 type="button"
                 disabled={ubah.isPending}
                 onClick={() => konfirmasi("selesai")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#506851] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#3E5340] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-primary-hover disabled:opacity-60"
               >
                 <Check size={14} /> Selesai
               </button>
@@ -101,7 +101,7 @@ export default function SesiCard({
                 type="button"
                 disabled={ubah.isPending}
                 onClick={() => konfirmasi("dilewati")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C9BBA9] bg-white px-3.5 py-2 text-xs font-medium hover:bg-[#F4F0E7] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-medium hover:bg-sunken disabled:opacity-60"
               >
                 <X size={14} /> Tidak dikerjakan
               </button>
@@ -112,7 +112,7 @@ export default function SesiCard({
               type="button"
               disabled={ubah.isPending}
               onClick={() => konfirmasi("terjadwal")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#B9C7B1] bg-white/70 px-3 py-1.5 text-xs hover:bg-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-white/70 px-3 py-1.5 text-xs hover:bg-white disabled:opacity-60"
             >
               <Undo2 size={13} /> Batalkan selesai
             </button>
@@ -122,7 +122,7 @@ export default function SesiCard({
               type="button"
               disabled={ubah.isPending}
               onClick={() => setPindah(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#B9C7B1] bg-white/70 px-3 py-1.5 text-xs hover:bg-white disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-white/70 px-3 py-1.5 text-xs hover:bg-white disabled:opacity-60"
             >
               <MoveRight size={13} /> Pindah
             </button>
@@ -131,7 +131,7 @@ export default function SesiCard({
       )}
 
       {ubah.isError && !pindah && (
-        <p role="alert" className="mt-2 text-xs text-[#8A3B2E]">
+        <p role="alert" className="mt-2 text-xs text-danger">
           {ubah.error.message}
         </p>
       )}

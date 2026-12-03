@@ -136,7 +136,7 @@ export default function AgendaModal({ tanggalAwal, onTutup }: { tanggalAwal: str
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <p className="text-sm text-[#8B857B]">
+          <p className="text-sm text-muted">
             Acara sekali jalan (rapat, ujian, janji). Task tidak akan dijadwalkan di jam ini.
           </p>
           <div>

@@ -149,7 +149,7 @@ function LoginForm() {
                 ? "Sembunyikan password"
                 : "Tampilkan password"
             }
-            className="absolute inset-y-0 right-0 flex items-center px-4 text-[#8B857B] hover:text-[#506851]"
+            className="absolute inset-y-0 right-0 flex items-center px-4 text-muted hover:text-primary"
           >
             {showPassword ? (
               <EyeOff size={18} />
@@ -164,7 +164,7 @@ function LoginForm() {
       {error && (
         <p
           role="alert"
-          className="rounded-lg bg-[#F8E1DA] px-4 py-3 text-sm text-[#8A3B2E]"
+          className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           {error}
         </p>
@@ -173,7 +173,7 @@ function LoginForm() {
       {status === "error" && (
         <div
           role="alert"
-          className="rounded-lg bg-[#F8E1DA] px-4 py-3 text-sm text-[#8A3B2E]"
+          className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           <p>
             {errorMessage ||
@@ -191,7 +191,7 @@ function LoginForm() {
       )}
 
       {/* DIVIDER */}
-      <div className="border-t border-[#E5D9C9]" />
+      <div className="border-t border-line" />
 
       {/* LOGIN BUTTON */}
       <button
@@ -225,13 +225,13 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Masuk ke Akun"
-      subtitle="Lanjutkan perjalanan produktif bersama GradaTim."
+      subtitle="Masuk untuk melihat jadwal dan goal-mu."
       footer={
         <>
           Belum punya akun?{" "}
           <Link
             href="/register"
-            className="font-semibold text-[#506851] hover:underline"
+            className="font-semibold text-primary hover:underline"
           >
             Daftar di sini
           </Link>
@@ -240,7 +240,7 @@ export default function LoginPage() {
     >
       <Suspense
         fallback={
-          <div className="flex items-center justify-center gap-2 py-5 text-sm text-[#8B857B]">
+          <div className="flex items-center justify-center gap-2 py-5 text-sm text-muted">
             <Loader2
               size={17}
               className="animate-spin"

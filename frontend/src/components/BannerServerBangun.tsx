@@ -34,12 +34,12 @@ export default function BannerServerBangun() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed inset-x-0 top-3 z-50 mx-auto flex w-[calc(100%-32px)] max-w-md items-start gap-3 rounded-xl border border-[#D9A441] bg-[#FFF8EA] px-4 py-3 text-sm text-[#6B4E12] shadow-md"
+      className="fixed inset-x-0 top-3 z-50 mx-auto flex w-[calc(100%-32px)] max-w-md items-start gap-3 rounded-xl border border-accent bg-warning/10 px-4 py-3 text-sm text-warning shadow-md"
     >
       <LoaderCircle size={18} className="mt-0.5 shrink-0 animate-spin" aria-hidden />
       <div>
         <p className="font-medium">Server sedang bangun... ({detik} dtk)</p>
-        <p className="mt-0.5 text-xs text-[#7A5A1E]">
+        <p className="mt-0.5 text-xs text-warning">
           {detik < BATAS_WAJAR_DETIK
             ? "Setelah lama tidak dipakai, server butuh sekitar 30–60 detik untuk menyala. Tunggu sebentar, tidak perlu muat ulang."
             : "Masih menunggu server. Bila tidak ada perubahan, coba muat ulang halaman."}

@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CalendarCheck, Sparkles } from "lucide-react";
 
 import DashboardLayout from "../../../components/DashboardLayout";
-import UserAvatar from "../../../components/UserAvatar";
+import PageHeader from "../../../components/PageHeader";
 import RencanaGoalTree from "../../../components/goal/RencanaGoalTree";
 import HasilPenjadwalan from "../../../components/jadwal/HasilPenjadwalan";
 import {
@@ -111,17 +111,17 @@ function PanelMinggu({ goal }: { goal: GoalDetail }) {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">Minggu ini</p>
+        <p className="text-sm font-semibold text-ink">Minggu ini</p>
         {status.ini ? (
           <p className="mt-1 text-sm">
             <span className="font-medium">{status.ini.judul_milestone}</span>
-            <span className="text-[#8B857B]">
+            <span className="text-muted">
               {" "}
               · {status.iniPerluDirinci ? "task belum dirinci" : `${status.ini.tasks.length} task`}
             </span>
           </p>
         ) : (
-          <p className="mt-1 text-sm text-[#8B857B]">Tidak ada target untuk minggu ini (di luar rentang goal).</p>
+          <p className="mt-1 text-sm text-muted">Tidak ada target untuk minggu ini (di luar rentang goal).</p>
         )}
       </div>
 
@@ -166,9 +166,9 @@ function PanelMinggu({ goal }: { goal: GoalDetail }) {
       </div>
 
       {status.depan && !status.depanSudahDirinci && !status.depanBolehSekarang && (
-        <p className="text-xs text-[#8B857B]">Task minggu depan bisa dirinci mulai hari Sabtu.</p>
+        <p className="text-xs text-muted">Task minggu depan bisa dirinci mulai hari Sabtu.</p>
       )}
-      {status.depanSudahDirinci && <p className="text-xs text-[#8B857B]">Task minggu depan sudah dirinci.</p>}
+      {status.depanSudahDirinci && <p className="text-xs text-muted">Task minggu depan sudah dirinci.</p>}
 
       {memanggilAI && (
         <div role="status" className={`flex items-start gap-3 ${infoBoxClass}`}>
@@ -178,7 +178,7 @@ function PanelMinggu({ goal }: { goal: GoalDetail }) {
           </p>
         </div>
       )}
-      {aksi.isPending && !memanggilAI && <p className="text-sm text-[#8B857B]">Menjadwalkan...</p>}
+      {aksi.isPending && !memanggilAI && <p className="text-sm text-muted">Menjadwalkan...</p>}
 
       {aksi.isError && (
         <p role="alert" className={errorBoxClass}>
@@ -201,16 +201,6 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-5xl">
-        <header className="flex items-center justify-between border-b border-[#E9E0D4] pb-5">
-          <p className="text-xs text-[#8B857B]">
-            <Link href="/" className="hover:underline">
-              Beranda
-            </Link>{" "}
-            / Goal
-          </p>
-          <UserAvatar />
-        </header>
-
         {tidakAda ? (
           <div className={`mt-7 ${infoBoxClass}`}>
             Goal tidak ditemukan.{" "}
@@ -219,20 +209,20 @@ export default function GoalDetailPage({ params }: { params: Promise<{ id: strin
             </Link>
           </div>
         ) : goal.isPending ? (
-          <p className="mt-7 text-sm text-[#8B857B]">Memuat goal...</p>
+          <p className="mt-7 text-sm text-muted">Memuat goal...</p>
         ) : goal.isError ? (
           <p role="alert" className={`mt-7 ${errorBoxClass}`}>
             {goal.error.message}
           </p>
         ) : (
           <>
-            <section className="mt-7">
-              <p className="text-xs font-bold tracking-[0.12em] text-[#506851]">GOAL</p>
-              <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">{goal.data.judul_goal}</h1>
-              {goal.data.deskripsi && <p className="mt-3 text-sm text-[#64675E]">{goal.data.deskripsi}</p>}
-              {goal.data.deadline && (
-                <p className="mt-2 text-sm text-[#8B857B]">Deadline: {formatTanggal(goal.data.deadline)}</p>
-              )}
+            <section>
+              <PageHeader
+                kembali={{ href: "/", label: "Beranda" }}
+                judul={goal.data.judul_goal}
+                meta={goal.data.deadline ? `Deadline ${formatTanggal(goal.data.deadline)}` : undefined}
+              />
+              {goal.data.deskripsi && <p className="mt-3 text-sm text-muted">{goal.data.deskripsi}</p>}
               <ProgresBar goal={goal.data} />
             </section>
 
@@ -257,14 +247,14 @@ function ProgresBar({ goal }: { goal: GoalDetail }) {
   const persen = Math.round((selesai / total) * 100);
   return (
     <div className="mt-5 max-w-md">
-      <div className="flex justify-between text-xs text-[#8B857B]">
+      <div className="flex justify-between text-xs text-muted">
         <span>
           {selesai} dari {total} task selesai
         </span>
         <span>{persen}%</span>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#E5DFD3]">
-        <div className="h-full rounded-full bg-[#82947B]" style={{ width: `${persen}%` }} />
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sunken">
+        <div className="h-full rounded-full bg-primary/60" style={{ width: `${persen}%` }} />
       </div>
     </div>
   );

@@ -27,14 +27,14 @@ export default function HasilPenjadwalan({
           <p className="text-sm font-semibold">{sesiBaru.length} sesi baru dijadwalkan</p>
           <div className="mt-3 space-y-3">
             {[...perHari.entries()].map(([tanggal, sesi]) => (
-              <div key={tanggal} className="rounded-lg border border-[#EBE2D6] bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">
+              <div key={tanggal} className="rounded-lg border border-line bg-white p-4">
+                <p className="text-sm font-semibold text-ink">
                   {formatTanggal(tanggal, { weekday: "long", day: "numeric", month: "long" })}
                 </p>
                 <ul className="mt-2 space-y-1.5">
                   {sesi.map((s) => (
                     <li key={s.id_jadwal} className="flex gap-3 text-sm">
-                      <span className="w-24 shrink-0 tabular-nums text-[#8B857B]">
+                      <span className="w-24 shrink-0 tabular-nums text-muted">
                         {formatRentangJam(s.waktu_mulai, s.waktu_selesai)}
                       </span>
                       <span>{s.nama_task}</span>

@@ -104,7 +104,7 @@ function GridMinggu({
     <div className="overflow-x-auto">
       <div className="min-w-[720px] pb-3">
         {/* kepala hari */}
-        <div className="grid grid-cols-[48px_repeat(7,1fr)] border-b border-[#E9E0D4] pb-2">
+        <div className="grid grid-cols-[48px_repeat(7,1fr)] border-b border-line pb-2">
           <div />
           {hari.map((tanggal, i) => (
             <button
@@ -113,10 +113,10 @@ function GridMinggu({
               onClick={() => onPilihHari(tanggal)}
               className={`mx-0.5 rounded-lg py-1.5 text-center text-xs ${
                 tanggal === hariDipilih
-                  ? "bg-[#826049] text-white"
+                  ? "bg-primary text-white"
                   : tanggal === hariIni
-                    ? "bg-[#EFF2EB] font-semibold text-[#506851]"
-                    : "hover:bg-[#F3EADD]"
+                    ? "bg-primary-soft font-semibold text-primary"
+                    : "hover:bg-sunken"
               }`}
             >
               <span className="block">{NAMA_HARI_PENDEK[i]}</span>
@@ -131,7 +131,7 @@ function GridMinggu({
             {jamLabel.map((m) => (
               <span
                 key={m}
-                className="absolute right-2 -translate-y-1/2 text-[10px] text-[#A49A8C]"
+                className="absolute right-2 -translate-y-1/2 text-[10px] text-subtle"
                 style={{ top: (m - tampilMulai) * PX_PER_MENIT }}
               >
                 {String(m / 60).padStart(2, "0")}.00
@@ -142,13 +142,13 @@ function GridMinggu({
           {hari.map((tanggal, indeksHari) => (
             <div
               key={tanggal}
-              className={`relative border-l border-[#EFE7DC] ${tanggal === hariIni ? "bg-[#F7FAF4]" : ""}`}
+              className={`relative border-l border-line ${tanggal === hariIni ? "bg-primary-soft" : ""}`}
               onClick={() => onPilihHari(tanggal)}
             >
               {jamLabel.map((m) => (
                 <div
                   key={m}
-                  className="absolute inset-x-0 border-t border-dashed border-[#F0E9DF]"
+                  className="absolute inset-x-0 border-t border-dashed border-line"
                   style={{ top: (m - tampilMulai) * PX_PER_MENIT }}
                 />
               ))}
@@ -169,7 +169,7 @@ function GridMinggu({
                         key={b.key}
                         title={`${b.blok.data.nama} (${rentang})`}
                         style={style}
-                        className="absolute overflow-hidden rounded-md bg-[repeating-linear-gradient(135deg,#ECE9E1_0_6px,#E4E0D6_6px_12px)] px-1.5 py-0.5 text-[10px] text-[#7A776E]"
+                        className="absolute overflow-hidden rounded-md bg-[repeating-linear-gradient(135deg,#ECE9E1_0_6px,#E4E0D6_6px_12px)] px-1.5 py-0.5 text-[10px] text-muted"
                       >
                         {b.blok.data.nama}
                       </div>
@@ -181,7 +181,7 @@ function GridMinggu({
                         key={b.key}
                         title={`Agenda: ${b.blok.data.nama} (${rentang})`}
                         style={style}
-                        className="absolute z-10 overflow-hidden rounded-md border border-[#D7A27E] bg-[#F8E4D3] px-1.5 py-0.5 text-[10px] text-[#6D4D38]"
+                        className="absolute z-10 overflow-hidden rounded-md border border-accent/60 bg-accent/15 px-1.5 py-0.5 text-[10px] text-primary-hover"
                       >
                         {b.blok.data.nama}
                       </div>
@@ -216,14 +216,14 @@ function GridMinggu({
 
 function Legenda() {
   const item = [
-    ["bg-[#F1F5EE] border-[#B9C7B1]", "Terjadwal"],
-    ["bg-[#FBF0DC] border-[#D9A441]", "Perlu konfirmasi"],
-    ["bg-[#DCE7D5] border-[#82947B]", "Selesai"],
-    ["bg-[#F8E4D3] border-[#D7A27E]", "Agenda"],
-    ["bg-[#ECE9E1] border-[#E4E0D6]", "Kegiatan rutin"],
+    ["bg-primary-soft border-primary/30", "Terjadwal"],
+    ["bg-warning/10 border-accent", "Perlu konfirmasi"],
+    ["bg-primary-soft border-primary/60", "Selesai"],
+    ["bg-accent/15 border-accent/60", "Agenda"],
+    ["bg-sunken border-line", "Kegiatan rutin"],
   ];
   return (
-    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#8B857B]">
+    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
       {item.map(([kelas, label]) => (
         <span key={label} className="inline-flex items-center gap-1.5">
           <span className={`inline-block h-3 w-3 rounded-sm border ${kelas}`} />
@@ -273,9 +273,9 @@ function DetailHari({
       <h2 className="text-base font-semibold">{formatTanggal(tanggal)}</h2>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">Sesi task</p>
+        <p className="text-sm font-semibold text-ink">Sesi task</p>
         {sesi.length === 0 ? (
-          <p className="mt-2 text-sm text-[#8B857B]">Tidak ada sesi.</p>
+          <p className="mt-2 text-sm text-muted">Tidak ada sesi.</p>
         ) : (
           <div className="mt-2 space-y-3">
             {sesi.map((s) => (
@@ -286,16 +286,16 @@ function DetailHari({
       </div>
 
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">Agenda</p>
+        <p className="text-sm font-semibold text-ink">Agenda</p>
         {agendaHari.length === 0 ? (
-          <p className="mt-2 text-sm text-[#8B857B]">Tidak ada agenda.</p>
+          <p className="mt-2 text-sm text-muted">Tidak ada agenda.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-[#EBE2D6] rounded-lg border border-[#EBE2D6] bg-white">
+          <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-white">
             {agendaHari.map((a) => (
               <li key={a.id_agenda} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>
                   <span className="font-medium">{a.nama}</span>{" "}
-                  <span className="text-[#8B857B]">{formatRentangJam(a.waktu_mulai, a.waktu_selesai)}</span>
+                  <span className="text-muted">{formatRentangJam(a.waktu_mulai, a.waktu_selesai)}</span>
                 </span>
                 <button
                   type="button"
@@ -303,7 +303,7 @@ function DetailHari({
                   onClick={() => window.confirm(`Hapus agenda "${a.nama}"?`) && hapus.mutate(a.id_agenda)}
                   aria-label={`Hapus agenda ${a.nama}`}
                   title="Hapus"
-                  className="rounded-md p-1.5 text-[#A24A3A] hover:bg-[#F8E1DA] disabled:opacity-50"
+                  className="rounded-md p-1.5 text-danger hover:bg-danger/10 disabled:opacity-50"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -311,16 +311,16 @@ function DetailHari({
             ))}
           </ul>
         )}
-        {hapus.isError && <p className="mt-2 text-xs text-[#8A3B2E]">{hapus.error.message}</p>}
+        {hapus.isError && <p className="mt-2 text-xs text-danger">{hapus.error.message}</p>}
       </div>
 
       {rutin.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#8B857B]">Kegiatan rutin</p>
-          <ul className="mt-2 space-y-1 text-sm text-[#64675E]">
+          <p className="text-sm font-semibold text-ink">Kegiatan rutin</p>
+          <ul className="mt-2 space-y-1 text-sm text-muted">
             {rutin.map((r, i) => (
               <li key={i}>
-                {r.nama} <span className="text-[#8B857B]">{formatRentangJam(r.waktu_mulai, r.waktu_selesai)}</span>
+                {r.nama} <span className="text-muted">{formatRentangJam(r.waktu_mulai, r.waktu_selesai)}</span>
               </li>
             ))}
           </ul>
@@ -359,15 +359,15 @@ export default function CalendarPage() {
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-6xl">
-        <header className="flex items-center justify-between border-b border-[#E9E0D4] pb-5">
-          <p className="text-xs text-[#8B857B]">Kalender</p>
+        <header className="flex items-center justify-between border-b border-line pb-5">
+          <p className="text-xs text-muted">Kalender</p>
           <UserAvatar />
         </header>
 
         <section className="mt-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-medium tracking-tight md:text-4xl">Kalender Mingguan</h1>
-            <p className="mt-2 text-sm text-[#8B857B]">
+            <p className="mt-2 text-sm text-muted">
               {formatTanggal(senin, { day: "numeric", month: "long" })} –{" "}
               {formatTanggal(minggu, { day: "numeric", month: "long", year: "numeric" })}
             </p>
@@ -378,7 +378,7 @@ export default function CalendarPage() {
               type="button"
               onClick={() => gantiMinggu(tambahHari(senin, -7))}
               aria-label="Minggu sebelumnya"
-              className="rounded-lg border border-[#DDD2C3] bg-white p-2.5 hover:bg-[#F3EADD]"
+              className="rounded-lg border border-line bg-white p-2.5 hover:bg-sunken"
             >
               <ChevronLeft size={18} />
             </button>
@@ -386,7 +386,7 @@ export default function CalendarPage() {
               type="button"
               disabled={mingguIni}
               onClick={() => gantiMinggu(awalMinggu(hariIni))}
-              className="rounded-lg border border-[#DDD2C3] bg-white px-3.5 py-2.5 text-sm hover:bg-[#F3EADD] disabled:opacity-50"
+              className="rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm hover:bg-sunken disabled:opacity-50"
             >
               Minggu ini
             </button>
@@ -394,7 +394,7 @@ export default function CalendarPage() {
               type="button"
               onClick={() => gantiMinggu(tambahHari(senin, 7))}
               aria-label="Minggu berikutnya"
-              className="rounded-lg border border-[#DDD2C3] bg-white p-2.5 hover:bg-[#F3EADD]"
+              className="rounded-lg border border-line bg-white p-2.5 hover:bg-sunken"
             >
               <ChevronRight size={18} />
             </button>
@@ -443,7 +443,7 @@ export default function CalendarPage() {
         )}
 
         {jadwal.isPending ? (
-          <p className="mt-7 text-sm text-[#8B857B]">Memuat kalender...</p>
+          <p className="mt-7 text-sm text-muted">Memuat kalender...</p>
         ) : jadwal.isError ? (
           <p role="alert" className={`mt-7 ${errorBoxClass}`}>
             {jadwal.error.message}

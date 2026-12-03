@@ -106,7 +106,7 @@ function GoalForm({ awal }: { awal: GoalRead | null }) {
 
         <div className="mt-6">
           <label htmlFor="deskripsi" className={labelClass}>
-            Deskripsi <span className="font-normal text-[#8B857B]">(opsional)</span>
+            Deskripsi <span className="font-normal text-muted">(opsional)</span>
           </label>
           <textarea
             id="deskripsi"
@@ -117,7 +117,7 @@ function GoalForm({ awal }: { awal: GoalRead | null }) {
             placeholder="Apa yang ingin kamu capai, kondisimu sekarang, atau hal yang perlu diperhatikan AI."
             className={inputClass}
           />
-          <p className="mt-1 text-xs text-[#8B857B]">
+          <p className="mt-1 text-xs text-muted">
             Semakin jelas deskripsinya, semakin tepat rencana dari AI.
           </p>
           {fieldErrors.deskripsi && <p className={fieldErrorClass}>{fieldErrors.deskripsi}</p>}
@@ -203,7 +203,7 @@ export default function PlanningStep1() {
         )}
 
         {memuat ? (
-          <p className="mt-7 text-sm text-[#8B857B]">Memuat...</p>
+          <p className="mt-7 text-sm text-muted">Memuat...</p>
         ) : (
           <GoalForm key={awal?.id_goal ?? "baru"} awal={awal} />
         )}

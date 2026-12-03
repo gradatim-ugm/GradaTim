@@ -139,13 +139,13 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Buat Akun"
-      subtitle="Mulai perjalanan produktifmu dan wujudkan target bersama GradaTim."
+      subtitle="Tulis goal-mu, AI menyusun rencana dan jadwalnya."
       footer={
         <>
           Sudah punya akun?{" "}
           <Link
             href="/login"
-            className="font-semibold text-[#506851] hover:underline"
+            className="font-semibold text-primary hover:underline"
           >
             Masuk di sini
           </Link>
@@ -179,7 +179,7 @@ export default function RegisterPage() {
           />
 
           {fieldErrors.nama && (
-            <p className="mt-1 text-xs text-[#8A3B2E]">
+            <p className="mt-1 text-xs text-danger">
               {fieldErrors.nama}
             </p>
           )}
@@ -208,7 +208,7 @@ export default function RegisterPage() {
           />
 
           {fieldErrors.email && (
-            <p className="mt-1 text-xs text-[#8A3B2E]">
+            <p className="mt-1 text-xs text-danger">
               {fieldErrors.email}
             </p>
           )}
@@ -247,7 +247,7 @@ export default function RegisterPage() {
                   ? "Sembunyikan password"
                   : "Tampilkan password"
               }
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-[#8B857B] hover:text-[#506851]"
+              className="absolute inset-y-0 right-0 flex items-center px-4 text-muted hover:text-primary"
             >
               {showPassword ? (
                 <EyeOff size={18} />
@@ -260,8 +260,8 @@ export default function RegisterPage() {
           <p
             className={`mt-1 text-xs ${
               fieldErrors.password
-                ? "text-[#8A3B2E]"
-                : "text-[#8B857B]"
+                ? "text-danger"
+                : "text-muted"
             }`}
           >
             {fieldErrors.password ||
@@ -308,7 +308,7 @@ export default function RegisterPage() {
                   ? "Sembunyikan konfirmasi password"
                   : "Tampilkan konfirmasi password"
               }
-              className="absolute inset-y-0 right-0 flex items-center px-4 text-[#8B857B] hover:text-[#506851]"
+              className="absolute inset-y-0 right-0 flex items-center px-4 text-muted hover:text-primary"
             >
               {showConfirmPassword ? (
                 <EyeOff size={18} />
@@ -319,7 +319,7 @@ export default function RegisterPage() {
           </div>
 
           {fieldErrors.confirmPassword && (
-            <p className="mt-1 text-xs text-[#8A3B2E]">
+            <p className="mt-1 text-xs text-danger">
               {fieldErrors.confirmPassword}
             </p>
           )}
@@ -329,7 +329,7 @@ export default function RegisterPage() {
         {error && (
           <p
             role="alert"
-            className="rounded-lg bg-[#F8E1DA] px-4 py-3 text-sm text-[#8A3B2E]"
+            className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
           >
             {error}
           </p>
@@ -338,7 +338,7 @@ export default function RegisterPage() {
         {status === "error" && (
           <div
             role="alert"
-            className="rounded-lg bg-[#F8E1DA] px-4 py-3 text-sm text-[#8A3B2E]"
+            className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
           >
             <p>
               {errorMessage ||
@@ -355,7 +355,7 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <div className="border-t border-[#E5D9C9]" />
+        <div className="border-t border-line" />
 
         {/* REGISTER BUTTON */}
         <button

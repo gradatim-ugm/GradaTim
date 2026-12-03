@@ -21,11 +21,11 @@ export default function KotakPerluKonfirmasi({
 }) {
   if (sesi.length === 0) return null;
   return (
-    <section id={id} className="scroll-mt-6 rounded-xl border-2 border-[#D9A441] bg-[#FFF8EA] p-5">
-      <h2 className="flex items-center gap-2 text-base font-semibold text-[#6B4E12]">
+    <section id={id} className="scroll-mt-6 rounded-xl border-2 border-accent bg-warning/10 p-5">
+      <h2 className="flex items-center gap-2 text-base font-semibold text-warning">
         <AlertCircle size={18} /> {sesi.length} sesi perlu dikonfirmasi
       </h2>
-      <p className="mt-1 text-sm text-[#7A5A1E]">
+      <p className="mt-1 text-sm text-warning">
         Apakah sesi ini kamu kerjakan? Konfirmasi bisa sampai 48 jam setelah sesi berakhir.
       </p>
       <div className="mt-3">

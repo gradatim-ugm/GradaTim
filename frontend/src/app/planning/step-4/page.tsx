@@ -35,7 +35,7 @@ export default function PlanningStep4() {
 
         <div className="mt-7">
           {goal.isPending ? (
-            <p className="text-sm text-[#8B857B]">Memuat rencana...</p>
+            <p className="text-sm text-muted">Memuat rencana...</p>
           ) : goal.isError ? (
             <p role="alert" className={errorBoxClass}>
               {goal.error.message}
@@ -49,7 +49,7 @@ export default function PlanningStep4() {
             </div>
           ) : (
             <>
-              <div className="mb-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#64675E]">
+              <div className="mb-5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">
                 <span>
                   <strong>{detail?.judul_goal}</strong>
                 </span>

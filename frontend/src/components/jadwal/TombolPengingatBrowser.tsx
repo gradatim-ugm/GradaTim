@@ -12,7 +12,7 @@ export default function TombolPengingatBrowser() {
   if (izin === "tidak_didukung" || izin === "granted") return null;
   if (izin === "denied") {
     return (
-      <p className="text-xs text-[#7A5A1E]">
+      <p className="text-xs text-warning">
         Notifikasi diblokir browser. Izinkan lewat ikon gembok di address bar bila ingin diingatkan.
       </p>
     );
@@ -21,7 +21,7 @@ export default function TombolPengingatBrowser() {
     <button
       type="button"
       onClick={() => void mintaIzinNotifikasi()}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-[#D9A441] bg-white px-3 py-1.5 text-xs font-medium text-[#6B4E12] hover:bg-[#FFF3DA]"
+      className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-white px-3 py-1.5 text-xs font-medium text-warning hover:bg-warning/10"
     >
       <BellRing size={13} /> Ingatkan saya lewat notifikasi browser
     </button>

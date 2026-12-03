@@ -33,20 +33,20 @@ export default function EstimasiWaktuLuang() {
   const { menit, kurang, jamAktif } = useEstimasiWaktuLuang();
 
   if (menit === null) {
-    return <p className="text-sm text-[#8B857B]">Menghitung waktu luang...</p>;
+    return <p className="text-sm text-muted">Menghitung waktu luang...</p>;
   }
 
   return (
     <div>
-      <p className="text-sm text-[#8B857B]">Perkiraan waktu luang per hari</p>
-      <p className={`mt-1 text-2xl font-semibold ${kurang ? "text-[#8A3B2E]" : "text-[#506851]"}`}>
+      <p className="text-sm text-muted">Perkiraan waktu luang per hari</p>
+      <p className={`mt-1 text-2xl font-semibold ${kurang ? "text-danger" : "text-primary"}`}>
         {formatDurasi(menit)}
       </p>
-      <p className="mt-1 text-xs text-[#8B857B]">
+      <p className="mt-1 text-xs text-muted">
         Rata-rata seminggu dari jam aktif {jamAktif} dikurangi kegiatan rutinmu.
       </p>
       {kurang && (
-        <p className="mt-2 text-xs text-[#8A3B2E]">
+        <p className="mt-2 text-xs text-danger">
           Kurang dari {MENIT_HARIAN_MIN} menit per hari: kurangi kegiatan rutin atau isi waktu harian
           secara manual di langkah berikutnya.
         </p>

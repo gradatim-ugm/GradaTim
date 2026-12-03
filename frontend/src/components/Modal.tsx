@@ -35,7 +35,7 @@ export default function Modal({
         aria-modal="true"
         aria-labelledby={idJudul}
         onClick={(event) => event.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-[#FFFAF3] p-6 text-[#30312B] shadow-xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-surface p-6 text-ink shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={idJudul} className="text-lg font-semibold">
@@ -46,7 +46,7 @@ export default function Modal({
             onClick={onTutup}
             disabled={kunci}
             aria-label="Tutup"
-            className="rounded-md p-1 text-[#8B857B] hover:bg-[#ECE9E1] disabled:opacity-40"
+            className="rounded-lg p-1 text-muted hover:bg-sunken disabled:opacity-40"
           >
             <X size={20} />
           </button>
