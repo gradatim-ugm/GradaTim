@@ -177,6 +177,10 @@ Selesai: `docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod 
 
 1. VM `reguler-kelompok-<n>` / `iup-kelompok-<n>`: Standard_B2ls_v2, Ubuntu Server LTS,
    disk Standard SSD ≤ 32 GiB, satu public IP.
+   SSH key: di langganan DTETI-LabIT opsi "Generate new key pair" gagal ("Error downloading private
+   key"), dan VM tidak ikut dibuat. Buat key di laptop (`ssh-keygen -t rsa -b 4096 -f ~/.ssh/<nama>`),
+   lalu pilih **Use existing public key** dan tempel isi file `.pub`. Private key jangan di-commit.
+   Pakai VNet baru per kelompok (resource group bisa dipakai bersama beberapa kelompok).
 2. NSG: buka port **80** dan **443** (TCP; 443/UDP opsional untuk HTTP/3) + **22** untuk SSH.
    Port 80 wajib terbuka walau situs memakai HTTPS: Let's Encrypt memverifikasi lewat port 80.
 3. SSH ke VM, pasang Docker:
@@ -209,6 +213,49 @@ docker compose -f docker-compose.prod.yml --env-file deploy/.env.prod ps     # s
 Build pertama ±5–10 menit (RAM 4 GB cukup). Cek `https://<DOMAIN>/health` → `{"status":"ok"}`.
 Sertifikat HTTPS biasanya terbit dalam satu menit; bila gagal, lihat `... logs caddy`
 (penyebab umum: port 80 belum dibuka di NSG).
+
+#### Bila build gagal: `pip install` timeout ke pypi.org (masalah MTU Azure)
+
+Gejala: build backend berhenti di `pip install -r requirements.txt` dengan `ReadTimeoutError ... pypi.org`
+atau `The handshake operation timed out`, padahal `curl https://pypi.org` dari host VM lancar.
+Panggilan backend ke API LLM dari dalam container juga akan timeout dengan penyebab yang sama.
+
+Penyebab: paket TLS berukuran besar hilang di jaringan Azure (*PMTU blackhole*). ClientHello TLS dari
+Python/OpenSSL baru lebih besar daripada milik `curl` di host, jadi hanya container yang terkena.
+Ditemukan saat deploy VM presentasi, 3 Des 2026 (Central India, Ubuntu 24.04, accelerated networking).
+
+Cek cepat (mencetak `ok` bila sehat):
+```bash
+sudo docker run --rm python:3.11-slim python -c "import urllib.request;urllib.request.urlopen('https://pypi.org/simple/fastapi/',timeout=20);print('ok')"
+```
+
+Perbaikan (sekali per VM, permanen setelah reboot):
+```bash
+# 1. MTU kartu jaringan host 1400
+sudo ip link set dev eth0 mtu 1400
+printf "network:\n  version: 2\n  ethernets:\n    eth0:\n      mtu: 1400\n" | sudo tee /etc/netplan/99-mtu.yaml >/dev/null
+sudo chmod 600 /etc/netplan/99-mtu.yaml
+
+# 2. MSS clamping untuk semua jaringan Docker (bridge bawaan + jaringan compose)
+sudo tee /etc/systemd/system/mss-clamp.service >/dev/null <<'EOF'
+[Unit]
+Description=TCP MSS clamping untuk container Docker (masalah MTU jaringan Azure)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c "iptables -t mangle -C FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null || iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu"
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload && sudo systemctl enable --now mss-clamp.service
+```
+
+Jalankan lagi cek cepat (harus `ok`), lalu ulangi `docker compose ... up -d --build`. Langkah 1 saja
+tidak cukup: jaringan Docker tetap memakai MTU 1500, sehingga langkah 2 juga wajib.
 
 ### 4. Salin data dari Neon
 

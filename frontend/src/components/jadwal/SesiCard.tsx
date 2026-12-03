@@ -10,6 +10,7 @@ import { SISA_JAM_PERINGATAN, aksiSesi, sisaJamKonfirmasi } from "../../lib/sesi
 import { formatRentangJam, formatTanggal } from "../../lib/waktu";
 import { useUbahSesi } from "./hooks";
 import PindahSesiModal from "./PindahSesiModal";
+import ModalKonfirmasi from "../ModalKonfirmasi";
 
 /** Warna kartu/blok per keadaan sesi (dipakai juga oleh grid kalender). */
 export function gayaSesi(sesi: SesiRead, sekarang: Date): string {
@@ -49,16 +50,16 @@ export default function SesiCard({
 }) {
   const ubah = useUbahSesi();
   const [pindah, setPindah] = useState(false);
+  const [tanyaDilewati, setTanyaDilewati] = useState(false);
   const aksi = aksiSesi(sesi, sekarang);
   const sisaJam = sisaJamKonfirmasi(sesi, sekarang);
 
   function konfirmasi(status: "selesai" | "dilewati" | "terjadwal") {
-    if (
-      status === "dilewati" &&
-      !window.confirm("Tandai sesi ini tidak dikerjakan? Status ini tidak bisa diubah lagi.")
-    ) {
+    if (status === "dilewati" && !tanyaDilewati) {
+      setTanyaDilewati(true);
       return;
     }
+    setTanyaDilewati(false);
     ubah.mutate({ idJadwal: sesi.id_jadwal, perubahan: { status } });
   }
 
@@ -141,6 +142,16 @@ export default function SesiCard({
       </Link>
 
       {pindah && <PindahSesiModal sesi={sesi} onTutup={() => setPindah(false)} />}
+      {tanyaDilewati && (
+        <ModalKonfirmasi
+          judul="Tandai tidak dikerjakan?"
+          pesan={<>Sesi <span className="font-medium text-ink">{sesi.nama_task}</span> akan ditandai tidak dikerjakan. Status ini tidak bisa diubah lagi.</>}
+          labelKonfirmasi="Tandai tidak dikerjakan"
+          bahaya
+          onKonfirmasi={() => konfirmasi("dilewati")}
+          onBatal={() => setTanyaDilewati(false)}
+        />
+      )}
     </div>
   );
 }

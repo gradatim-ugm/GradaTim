@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Smile } from "lucide-react";
 
 import HasilSusunUlang from "../jadwal/HasilSusunUlang";
@@ -145,13 +144,6 @@ export default function HasilMood({ mood }: { mood: MoodHariIni }) {
         </section>
       )}
 
-      <p className="text-sm text-muted">
-        Lihat semua sesi di{" "}
-        <Link href="/calendar" className="font-medium text-primary underline">
-          kalender
-        </Link>
-        .
-      </p>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Sparkles } from "lucide-react";
 import DashboardLayout from "../../../components/DashboardLayout";
 import EstimasiWaktuLuang, { useEstimasiWaktuLuang } from "../../../components/planning/EstimasiWaktuLuang";
 import WizardHeader from "../../../components/planning/WizardHeader";
+import ModalKonfirmasi from "../../../components/ModalKonfirmasi";
 import { useCegahTutupTab, useDetikBerjalan } from "../../../components/useProsesLama";
 import { useGoalWizard } from "../../../components/planning/useGoalWizard";
 import {
@@ -45,6 +46,7 @@ export default function PlanningStep3() {
   const [manual, setManual] = useState(false);
   const [menitManual, setMenitManual] = useState("");
   const [errorMenit, setErrorMenit] = useState("");
+  const [tanyaGanti, setTanyaGanti] = useState(false);
 
   const decompose = useMutation<GoalDetail, ApiError, { replace: boolean }>({
     mutationFn: async ({ replace }) => {
@@ -75,7 +77,7 @@ export default function PlanningStep3() {
 
   const sudahAda = (goal.data?.milestones.length ?? 0) > 0;
 
-  function jalankan(replace: boolean) {
+  function jalankan(replace: boolean, sudahDikonfirmasi = false) {
     setErrorMenit("");
     if (manual) {
       const nilai = Number(menitManual);
@@ -84,14 +86,11 @@ export default function PlanningStep3() {
         return;
       }
     }
-    if (
-      replace &&
-      !window.confirm(
-        "Rencana lama beserta task dan jadwal sesinya akan dihapus dan diganti rencana baru. Lanjutkan?"
-      )
-    ) {
+    if (replace && !sudahDikonfirmasi) {
+      setTanyaGanti(true);
       return;
     }
+    setTanyaGanti(false);
     decompose.mutate({ replace });
   }
 
@@ -237,6 +236,16 @@ export default function PlanningStep3() {
           </div>
         </div>
       </div>
+      {tanyaGanti && (
+        <ModalKonfirmasi
+          judul="Ganti rencana lama?"
+          pesan="Rencana lama beserta task dan jadwal sesinya akan dihapus dan diganti rencana baru."
+          labelKonfirmasi="Ganti rencana"
+          bahaya
+          onKonfirmasi={() => jalankan(true, true)}
+          onBatal={() => setTanyaGanti(false)}
+        />
+      )}
     </DashboardLayout>
   );
 }
