@@ -2,7 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import UserAvatar from "./UserAvatar";
+import HeaderAkun from "./HeaderAkun";
 import { cn } from "./dasar/cn";
 
 type PageHeaderProps = {
@@ -18,7 +18,7 @@ type PageHeaderProps = {
 
 /**
  * Header halaman standar: judul + meta + aksi. Tanpa eyebrow, tanpa label/breadcrumb
- * yang mengulang nama halaman. Avatar hanya di desktop (mobile sudah ada di header layout).
+ * yang mengulang nama halaman. Lonceng + menu avatar hanya di desktop (mobile ada di header layout).
  */
 export default function PageHeader({ judul, meta, aksi, kembali, className }: PageHeaderProps) {
   return (
@@ -39,7 +39,7 @@ export default function PageHeader({ judul, meta, aksi, kembali, className }: Pa
       <div className="flex items-center gap-3">
         {aksi}
         <span className="hidden lg:block">
-          <UserAvatar />
+          <HeaderAkun />
         </span>
       </div>
     </header>

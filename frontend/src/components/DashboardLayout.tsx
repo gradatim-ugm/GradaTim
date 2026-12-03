@@ -11,7 +11,7 @@ import { Menu } from "lucide-react";
 
 import Sidebar from "./Sidebar";
 import BrandLogo from "./BrandLogo";
-import UserAvatar from "./UserAvatar";
+import HeaderAkun from "./HeaderAkun";
 import { useAuth } from "../context/AuthContext";
 import { buttonClass } from "./dasar";
 
@@ -216,7 +216,7 @@ export default function DashboardLayout({
             </div>
 
             {/* USER AVATAR */}
-            <UserAvatar />
+            <HeaderAkun />
 
           </header>
 
