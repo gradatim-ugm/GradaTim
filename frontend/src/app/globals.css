@@ -15,22 +15,22 @@
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  /* Netral hangat */
-  --color-canvas: #ece7de;   /* latar di luar kontainer aplikasi */
-  --color-surface: #fffdf8;  /* kartu, kontainer utama */
-  --color-sunken: #f5f0e7;   /* sidebar, panel sekunder, hover */
-  --color-line: #e2d7c7;     /* border, divider */
-  --color-ink: #1d211c;      /* teks utama */
-  --color-muted: #625f56;    /* teks sekunder */
-  --color-subtle: #9a9286;   /* placeholder, ikon nonaktif */
+  /* Netral hangat (krem). Kontras antarlapis dinaikkan supaya kartu, sidebar, dan teks lebih menonjol. */
+  --color-canvas: #e2dacb;   /* latar di luar kontainer aplikasi */
+  --color-surface: #fffefa;  /* kartu, kontainer utama */
+  --color-sunken: #f2ebdf;   /* sidebar, panel sekunder, hover */
+  --color-line: #d9cbb6;     /* border, divider */
+  --color-ink: #161a15;      /* teks utama */
+  --color-muted: #55524a;    /* teks sekunder */
+  --color-subtle: #877f72;   /* placeholder, ikon nonaktif */
 
   /* Satu warna aksi */
-  --color-primary: #1f6f4a;
-  --color-primary-hover: #175a3b;
-  --color-primary-soft: #e1efe5;
+  --color-primary: #18663f;
+  --color-primary-hover: #114f30;
+  --color-primary-soft: #d5eadb;
 
   /* Aksen: progres, streak, momen positif */
-  --color-accent: #e39b2d;
+  --color-accent: #e48a14;
 
   /* Semantik */
   --color-success: #2e8452;

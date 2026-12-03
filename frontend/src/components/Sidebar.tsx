@@ -75,10 +75,10 @@ export default function Sidebar({
               : "invisible -translate-x-full"
           }
 
-          lg:visible lg:sticky lg:top-3
-          lg:z-auto lg:h-[calc(100dvh-24px)]
+          lg:visible lg:static
+          lg:z-auto lg:h-full
           lg:w-52 lg:max-w-none
-          lg:translate-x-0 lg:self-start
+          lg:translate-x-0
           lg:shadow-none lg:rounded-l-xl
         `}
       >

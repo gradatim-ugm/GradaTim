@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -41,6 +42,12 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Di desktop yang di-scroll area konten, bukan window: kembali ke atas saat pindah halaman.
+  const areaKontenRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    areaKontenRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   // PENJADWALAN OTOMATIS
   useSusunUlangOtomatis();
@@ -178,10 +185,10 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink lg:p-3">
+    <div className="min-h-dvh bg-canvas text-ink lg:h-dvh lg:overflow-hidden lg:p-3">
 
-      {/* MAIN APPLICATION CONTAINER */}
-      <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] bg-surface lg:min-h-[calc(100dvh-24px)] lg:rounded-xl lg:shadow-sm">
+      {/* MAIN APPLICATION CONTAINER — di desktop setinggi layar; hanya area konten yang di-scroll */}
+      <div className="mx-auto flex min-h-dvh w-full max-w-[1440px] bg-surface lg:h-full lg:min-h-0 lg:overflow-hidden lg:rounded-xl lg:border lg:border-line lg:shadow-sm">
 
         {/* RESPONSIVE SIDEBAR */}
         <Sidebar
@@ -193,7 +200,7 @@ export default function DashboardLayout({
         />
 
         {/* MAIN CONTENT AREA */}
-        <div className="min-w-0 flex-1">
+        <div ref={areaKontenRef} className="min-w-0 flex-1 lg:h-full lg:overflow-y-auto">
 
           {/* MOBILE AND TABLET HEADER */}
           <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:hidden">

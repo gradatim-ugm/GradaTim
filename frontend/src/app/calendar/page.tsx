@@ -8,6 +8,7 @@ import DashboardLayout from "../../components/DashboardLayout";
 import PageHeader from "../../components/PageHeader";
 import { Button } from "../../components/dasar";
 import AgendaModal from "../../components/jadwal/AgendaModal";
+import ModalKonfirmasi from "../../components/ModalKonfirmasi";
 import HasilSusunUlang from "../../components/jadwal/HasilSusunUlang";
 import KotakPerluKonfirmasi from "../../components/jadwal/KotakPerluKonfirmasi";
 import SesiCard, { gayaSesi } from "../../components/jadwal/SesiCard";
@@ -103,7 +104,7 @@ function GridMinggu({
 
   return (
     <div className="overflow-x-auto">
-      <div className="min-w-[720px] pb-3">
+      <div className="min-w-[560px] pb-3">
         {/* kepala hari */}
         <div className="grid grid-cols-[48px_repeat(7,1fr)] border-b border-line pb-2">
           <div />
@@ -249,6 +250,7 @@ function DetailHari({
   onTambahAcara: () => void;
 }) {
   const queryClient = useQueryClient();
+  const [acaraDihapus, setAcaraDihapus] = useState<AgendaRead | null>(null);
   const hapus = useMutation<void, ApiError, number>({
     mutationFn: async (idAgenda) => {
       try {
@@ -257,7 +259,10 @@ function DetailHari({
         throw toApiError(err);
       }
     },
-    onSuccess: () => invalidateJadwal(queryClient),
+    onSuccess: () => {
+      setAcaraDihapus(null);
+      return invalidateJadwal(queryClient);
+    },
   });
 
   const sesi = jadwal.sesi
@@ -301,7 +306,7 @@ function DetailHari({
                 <button
                   type="button"
                   disabled={hapus.isPending}
-                  onClick={() => window.confirm(`Hapus acara "${a.nama}"?`) && hapus.mutate(a.id_agenda)}
+                  onClick={() => setAcaraDihapus(a)}
                   aria-label={`Hapus acara ${a.nama}`}
                   title="Hapus"
                   className="rounded-lg p-1.5 text-danger hover:bg-danger/10 disabled:opacity-50"
@@ -316,6 +321,17 @@ function DetailHari({
           <Plus size={16} /> Tambah acara {agendaHari.length === 0 ? "di hari ini" : ""}
         </Button>
         {hapus.isError && <p className="mt-2 text-sm text-danger">{hapus.error.message}</p>}
+        {acaraDihapus && (
+          <ModalKonfirmasi
+            judul="Hapus acara?"
+            pesan={<>Acara <span className="font-medium text-ink">{acaraDihapus.nama}</span> akan dihapus dari kalender.</>}
+            labelKonfirmasi="Hapus acara"
+            bahaya
+            memproses={hapus.isPending}
+            onKonfirmasi={() => hapus.mutate(acaraDihapus.id_agenda)}
+            onBatal={() => setAcaraDihapus(null)}
+          />
+        )}
       </div>
 
       {rutin.length > 0 && (
@@ -452,7 +468,7 @@ export default function CalendarPage() {
             {jadwal.error.message}
           </p>
         ) : (
-          <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_320px]">
             {/* min-w-0: item grid boleh menyempit sehingga grid jam bisa digeser di dalam kartu */}
             <section className={`min-w-0 ${cardClass}`}>
               <GridMinggu

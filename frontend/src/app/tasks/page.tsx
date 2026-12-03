@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import DashboardLayout from "../../components/DashboardLayout";
 import PageHeader from "../../components/PageHeader";
@@ -39,8 +39,6 @@ import {
 
 type Tab = "Tasks" | "Goals" | "Notes";
 
-const BELUM_DIDUKUNG =
-  "Belum didukung backend: task dibuat dari rencana AI";
 
 const TAB_ITEMS: { value: Tab; label: string }[] = [
   { value: "Tasks", label: "Tugas" },
@@ -81,7 +79,7 @@ function BarisTask({ task }: { task: TaskRead }) {
         : "neutral";
 
   return (
-    <div className="grid min-w-0 gap-4 border-b border-line px-4 py-5 last:border-b-0 lg:grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.7fr_minmax(130px,1fr)_auto] lg:items-start">
+    <div className="grid min-w-0 gap-4 border-b border-line px-4 py-5 last:border-b-0 lg:grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.7fr_minmax(130px,1fr)] lg:items-start">
       {/* INFORMASI TUGAS */}
       <div className="min-w-0">
         <p
@@ -174,28 +172,6 @@ function BarisTask({ task }: { task: TaskRead }) {
         )}
       </div>
 
-      {/* AKSI */}
-      <div className="flex items-center justify-end gap-1">
-        <button
-          type="button"
-          disabled
-          title={BELUM_DIDUKUNG}
-          aria-label={`Edit ${task.nama_task} (belum didukung)`}
-          className="cursor-not-allowed rounded-lg p-2 text-subtle"
-        >
-          <Pencil size={17} />
-        </button>
-
-        <button
-          type="button"
-          disabled
-          title={BELUM_DIDUKUNG}
-          aria-label={`Hapus ${task.nama_task} (belum didukung)`}
-          className="cursor-not-allowed rounded-lg p-2 text-subtle"
-        >
-          <Trash2 size={17} />
-        </button>
-      </div>
     </div>
   );
 }
@@ -319,13 +295,12 @@ function TabTasks() {
       ) : (tasks.data ?? []).length > 0 ? (
         <div className="mt-5 rounded-xl border border-line bg-surface">
           {/* HEADER DAFTAR DESKTOP */}
-          <div className="hidden grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.7fr_minmax(130px,1fr)_auto] gap-4 rounded-t-xl border-b border-line bg-sunken px-4 py-4 text-sm font-semibold text-ink lg:grid">
+          <div className="hidden grid-cols-[minmax(0,2fr)_0.8fr_0.7fr_0.7fr_minmax(130px,1fr)] gap-4 rounded-t-xl border-b border-line bg-sunken px-4 py-4 text-sm font-semibold text-ink lg:grid">
             <span>Tugas</span>
             <span>Estimasi</span>
             <span>Effort</span>
             <span>Impact</span>
             <span>Status</span>
-            <span className="min-w-16 text-right">Aksi</span>
           </div>
 
           {(tasks.data ?? []).map((task) => (
@@ -334,12 +309,6 @@ function TabTasks() {
         </div>
       ) : null}
 
-      <p className="mt-4 text-xs leading-relaxed text-muted">
-        Status juga diperbarui otomatis saat sesi task
-        dikonfirmasi di kalender; perubahan manual di sini
-        akan dihitung ulang begitu ada sesi task itu yang
-        dikonfirmasi.
-      </p>
     </>
   );
 }
