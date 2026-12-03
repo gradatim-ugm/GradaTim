@@ -83,13 +83,20 @@ export function ringkasanPerHari(sesi: SesiWaktu[], tanggal: string[]): Ringkasa
   });
 }
 
-/** Sesi yang perlu dikonfirmasi user, urut waktu mulai. */
+/**
+ * Sesi yang perlu dikonfirmasi user (kotak kuning, badge sidebar, notifikasi), urut waktu mulai.
+ * Sesi yang masih berlangsung tidak ikut: baru ditanyakan setelah berakhir. Selama berlangsung,
+ * tombol Selesai / Tidak dikerjakan tetap ada di kartu sesinya.
+ */
 export function sesiPerluKonfirmasi<T extends Pick<SesiRead, "status" | "waktu_mulai" | "waktu_selesai">>(
   sesi: T[],
   sekarang: Date
 ): T[] {
   return sesi
-    .filter((s) => aksiSesi(s, sekarang).perluKonfirmasi)
+    .filter((s) => {
+      const aksi = aksiSesi(s, sekarang);
+      return aksi.perluKonfirmasi && !aksi.berlangsung;
+    })
     .sort((a, b) => a.waktu_mulai.localeCompare(b.waktu_mulai));
 }
 
