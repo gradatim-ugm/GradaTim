@@ -19,10 +19,10 @@ import DashboardLayout from "../../components/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 
 const cardClass =
-  "rounded-xl border border-[#E7DBCC] bg-[#FFFCF7] p-5 sm:p-7";
+  "rounded-xl border border-line bg-surface p-5 sm:p-7";
 
 const fieldClass =
-  "w-full rounded-lg border border-[#E5D9C9] bg-[#F4F0E7] px-4 py-3 text-sm text-[#64675E]";
+  "w-full rounded-lg border border-line bg-sunken px-4 py-3 text-sm text-muted";
 
 function formatTanggal(value: string | null | undefined) {
   if (!value) return "Belum tersedia";
@@ -79,27 +79,27 @@ export default function SettingsPage() {
       <div className="mx-auto max-w-5xl">
 
         {/* HEADER */}
-        <header className="flex items-center justify-between border-b border-[#E9E0D4] pb-5">
-          <p className="text-xs text-[#8B857B]">
+        <header className="flex items-center justify-between border-b border-line pb-5">
+          <p className="text-xs text-muted">
             Pengaturan Akun
           </p>
 
-          <div className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#D7B99B] text-sm font-medium text-white">
+          <div className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-accent/50 text-sm font-medium text-white">
             {initials}
           </div>
         </header>
 
         {/* PAGE TITLE */}
         <section className="mt-7">
-          <p className="text-xs font-bold tracking-[0.12em] text-[#506851]">
+          <p className="text-xs font-bold tracking-[0.12em] text-primary">
             PENGATURAN
           </p>
 
-          <h1 className="mt-3 text-3xl font-medium tracking-tight text-[#30312B] md:text-4xl">
+          <h1 className="mt-3 text-3xl font-medium tracking-tight text-ink md:text-4xl">
             Pengaturan Akun
           </h1>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#8B857B]">
+          <p className="mt-3 text-sm leading-relaxed text-muted">
             Kelola akun, rutinitas, dan pengalaman
             produktivitasmu bersama GradaTim.
           </p>
@@ -112,7 +112,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-3">
               <UserRound
                 size={21}
-                className="shrink-0 text-[#506851]"
+                className="shrink-0 text-primary"
               />
 
               <h2 className="text-lg font-semibold">
@@ -120,7 +120,7 @@ export default function SettingsPage() {
               </h2>
             </div>
 
-            <p className="mt-2 text-sm text-[#8B857B]">
+            <p className="mt-2 text-sm text-muted">
               Informasi pribadi yang terhubung dengan akunmu.
             </p>
 
@@ -128,7 +128,7 @@ export default function SettingsPage() {
 
               {/* AVATAR */}
               <div
-                className="flex shrink-0 items-center justify-center rounded-full bg-[#D7B99B] text-xl font-semibold text-white"
+                className="flex shrink-0 items-center justify-center rounded-full bg-accent/50 text-xl font-semibold text-white"
                 style={{
                   width: 64,
                   height: 64,
@@ -145,12 +145,12 @@ export default function SettingsPage() {
                   {nama}
                 </h3>
 
-                <p className="mt-1 break-all text-sm text-[#8B857B]">
+                <p className="mt-1 break-all text-sm text-muted">
                   {email}
                 </p>
 
                 {user && (
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#E2EBDD] px-3 py-1 text-xs font-medium text-[#506851]">
+                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
                     <CheckCircle2 size={13} />
                     Akun Aktif
                   </span>
@@ -196,7 +196,7 @@ export default function SettingsPage() {
 
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-[#8B857B]">
+            <p className="mt-4 text-xs leading-relaxed text-muted">
               Informasi profil diambil dari akun yang
               terdaftar. Perubahan profil belum tersedia.
             </p>
@@ -207,7 +207,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-3">
               <Clock3
                 size={21}
-                className="shrink-0 text-[#506851]"
+                className="shrink-0 text-primary"
               />
 
               <h2 className="text-lg font-semibold">
@@ -215,7 +215,7 @@ export default function SettingsPage() {
               </h2>
             </div>
 
-            <p className="mt-2 text-sm leading-relaxed text-[#8B857B]">
+            <p className="mt-2 text-sm leading-relaxed text-muted">
               Kelola aktivitas dan sesuaikan rutinitas
               dengan kebutuhanmu.
             </p>
@@ -225,9 +225,9 @@ export default function SettingsPage() {
               {/* KALENDER */}
               <Link
                 href="/calendar"
-                className="flex items-center gap-3 rounded-xl border border-[#E7DBCC] bg-[#F7EEE3] p-4 transition hover:bg-[#F0E6D8]"
+                className="flex items-center gap-3 rounded-xl border border-line bg-sunken p-4 transition hover:bg-sunken"
               >
-                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-[#E5E8DC] text-[#506851]">
+                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                   <CalendarDays size={19} />
                 </div>
 
@@ -236,7 +236,7 @@ export default function SettingsPage() {
                     Jadwal &amp; Rutinitas
                   </h3>
 
-                  <p className="mt-1 text-xs leading-relaxed text-[#8B857B]">
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
                     Lihat sesi, agenda, dan aktivitas
                     pada kalender.
                   </p>
@@ -244,16 +244,16 @@ export default function SettingsPage() {
 
                 <ChevronRight
                   size={18}
-                  className="shrink-0 text-[#8B857B]"
+                  className="shrink-0 text-muted"
                 />
               </Link>
 
               {/* MOOD */}
               <Link
                 href="/mood"
-                className="flex items-center gap-3 rounded-xl border border-[#E7DBCC] bg-[#F7EEE3] p-4 transition hover:bg-[#F0E6D8]"
+                className="flex items-center gap-3 rounded-xl border border-line bg-sunken p-4 transition hover:bg-sunken"
               >
-                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-[#E5E8DC] text-[#506851]">
+                <div className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
                   <Smile size={19} />
                 </div>
 
@@ -262,7 +262,7 @@ export default function SettingsPage() {
                     Mood &amp; Kondisi Harian
                   </h3>
 
-                  <p className="mt-1 text-xs leading-relaxed text-[#8B857B]">
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
                     Sesuaikan rekomendasi tugas dengan
                     kondisi dan kapasitas harianmu.
                   </p>
@@ -270,7 +270,7 @@ export default function SettingsPage() {
 
                 <ChevronRight
                   size={18}
-                  className="shrink-0 text-[#8B857B]"
+                  className="shrink-0 text-muted"
                 />
               </Link>
 
@@ -282,7 +282,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-3">
               <ShieldCheck
                 size={21}
-                className="shrink-0 text-[#506851]"
+                className="shrink-0 text-primary"
               />
 
               <h2 className="text-lg font-semibold">
@@ -290,12 +290,12 @@ export default function SettingsPage() {
               </h2>
             </div>
 
-            <p className="mt-2 text-sm leading-relaxed text-[#8B857B]">
+            <p className="mt-2 text-sm leading-relaxed text-muted">
               Informasi mengenai persetujuan penggunaan
               data untuk penelitian GradaTim.
             </p>
 
-            <div className="mt-5 rounded-xl border border-[#E7DBCC] bg-[#F7EEE3] p-4">
+            <div className="mt-5 rounded-xl border border-line bg-sunken p-4">
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-sm font-semibold">
@@ -305,8 +305,8 @@ export default function SettingsPage() {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ${
                     sudahSetuju
-                      ? "bg-[#E2EBDD] text-[#506851]"
-                      : "bg-[#F8E1DA] text-[#8A3B2E]"
+                      ? "bg-primary-soft text-primary"
+                      : "bg-danger/10 text-danger"
                   }`}
                 >
                   {sudahSetuju && (
@@ -319,8 +319,8 @@ export default function SettingsPage() {
                 </span>
               </div>
 
-              <div className="mt-4 border-t border-[#E7DBCC] pt-4">
-                <p className="text-xs text-[#8B857B]">
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="text-xs text-muted">
                   Tanggal Persetujuan
                 </p>
 
@@ -331,7 +331,7 @@ export default function SettingsPage() {
                 </p>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-[#8B857B]">
+              <p className="mt-4 text-xs leading-relaxed text-muted">
                 Status ini ditampilkan berdasarkan
                 persetujuan yang tercatat pada akunmu.
               </p>
@@ -344,7 +344,7 @@ export default function SettingsPage() {
             <div className="flex items-center gap-3">
               <Info
                 size={21}
-                className="shrink-0 text-[#506851]"
+                className="shrink-0 text-primary"
               />
 
               <h2 className="text-lg font-semibold">
@@ -352,41 +352,41 @@ export default function SettingsPage() {
               </h2>
             </div>
 
-            <div className="mt-5 rounded-xl bg-[#F3EADD] p-5">
-              <p className="text-xl font-bold text-[#506851]">
+            <div className="mt-5 rounded-xl bg-sunken p-5">
+              <p className="text-xl font-bold text-primary">
                 <BrandLogo className="text-xl" />
               </p>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#64675E]">
+              <p className="mt-3 text-sm leading-relaxed text-muted">
                 GradaTim membantu kamu memecah tujuan
                 besar menjadi langkah-langkah kecil
                 melalui perencanaan, penjadwalan,
                 dan pemantauan produktivitas.
               </p>
 
-              <p className="mt-3 text-xs text-[#8B857B]">
+              <p className="mt-3 text-xs text-muted">
                 Dikembangkan oleh Tim GradaTim.
               </p>
             </div>
           </section>
 
           {/* KELUAR AKUN */}
-          <section className="rounded-xl border border-[#E5C9C1] bg-[#FFFCF7] p-5 sm:p-7">
+          <section className="rounded-xl border border-danger/30 bg-surface p-5 sm:p-7">
 
             <div className="flex flex-wrap items-center justify-between gap-4">
 
               <div className="flex items-start gap-3">
                 <LogOut
                   size={21}
-                  className="mt-0.5 shrink-0 text-[#A64C43]"
+                  className="mt-0.5 shrink-0 text-danger"
                 />
 
                 <div>
-                  <h2 className="text-lg font-semibold text-[#A64C43]">
+                  <h2 className="text-lg font-semibold text-danger">
                     Keluar dari Akun
                   </h2>
 
-                  <p className="mt-2 text-sm leading-relaxed text-[#8B857B]">
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
                     Akhiri sesi penggunaan GradaTim
                     pada perangkat ini.
                   </p>
@@ -396,7 +396,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#D8AAA0] px-5 py-3 text-sm font-medium text-[#A64C43] transition hover:bg-[#F8E1DA] sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-danger/30 px-5 py-3 text-sm font-medium text-danger transition hover:bg-danger/10 sm:w-auto"
               >
                 <LogOut size={16} />
                 Keluar
@@ -409,7 +409,7 @@ export default function SettingsPage() {
 
         {/* FOOTER */}
         <footer className="mt-8 pb-4 text-center">
-          <p className="text-xs text-[#9A8F81]">
+          <p className="text-xs text-subtle">
             GradaTim · Satu langkah kecil setiap hari.
           </p>
         </footer>

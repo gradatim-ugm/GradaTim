@@ -20,13 +20,13 @@ type Tab = "Tasks" | "Goals" | "Notes";
 const BELUM_DIDUKUNG = "Belum didukung backend: task dibuat dari rencana AI";
 
 const WARNA_STATUS: Record<TaskStatus, string> = {
-  todo: "bg-[#F0E9DF] text-[#826049]",
-  in_progress: "bg-[#FBF0DC] text-[#7A5A1E]",
-  done: "bg-[#E2EBDD] text-[#506851]",
+  todo: "bg-sunken text-primary",
+  in_progress: "bg-warning/10 text-warning",
+  done: "bg-primary-soft text-primary",
 };
 
 const selectClass =
-  "rounded-lg border border-[#E5D9C9] bg-white px-3 py-2 text-sm outline-none focus:border-[#64765C]";
+  "rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-primary";
 
 function BarisTask({ task }: { task: TaskRead }) {
   const queryClient = useQueryClient();
@@ -45,22 +45,22 @@ function BarisTask({ task }: { task: TaskRead }) {
   const status = (ubah.isPending ? ubah.variables : task.status) as TaskStatus;
 
   return (
-    <tr className="align-top hover:bg-[#FCF8F2]">
+    <tr className="align-top hover:bg-sunken">
       <td className="px-4 py-4">
-        <p className={`font-medium ${task.status === "done" ? "text-[#A49A8C] line-through" : ""}`}>
+        <p className={`font-medium ${task.status === "done" ? "text-subtle line-through" : ""}`}>
           {task.nama_task}
         </p>
-        {task.deskripsi && <p className="mt-1 text-xs text-[#8B857B]">{task.deskripsi}</p>}
-        <p className="mt-1 text-xs text-[#A49A8C]">
+        {task.deskripsi && <p className="mt-1 text-xs text-muted">{task.deskripsi}</p>}
+        <p className="mt-1 text-xs text-subtle">
           {task.deadline
             ? `Deadline ${formatTanggal(task.deadline, { day: "numeric", month: "short" })}`
             : "Tanpa deadline"}
         </p>
-        {ubah.isError && <p className="mt-1 text-xs text-[#8A3B2E]">{ubah.error.message}</p>}
+        {ubah.isError && <p className="mt-1 text-xs text-danger">{ubah.error.message}</p>}
       </td>
-      <td className="px-4 py-4 text-[#64675E]">{formatDurasi(task.durasi_estimasi)}</td>
-      <td className="px-4 py-4 text-[#64675E]">{labelLevel(task.tingkat_effort)}</td>
-      <td className="px-4 py-4 text-[#64675E]">{labelLevel(task.tingkat_impact)}</td>
+      <td className="px-4 py-4 text-muted">{formatDurasi(task.durasi_estimasi)}</td>
+      <td className="px-4 py-4 text-muted">{labelLevel(task.tingkat_effort)}</td>
+      <td className="px-4 py-4 text-muted">{labelLevel(task.tingkat_impact)}</td>
       <td className="px-4 py-4">
         <select
           value={status}
@@ -83,7 +83,7 @@ function BarisTask({ task }: { task: TaskRead }) {
             disabled
             title={BELUM_DIDUKUNG}
             aria-label={`Edit ${task.nama_task} (belum didukung)`}
-            className="cursor-not-allowed rounded-lg p-2 text-[#C9BFB2]"
+            className="cursor-not-allowed rounded-lg p-2 text-subtle"
           >
             <Pencil size={17} />
           </button>
@@ -92,7 +92,7 @@ function BarisTask({ task }: { task: TaskRead }) {
             disabled
             title={BELUM_DIDUKUNG}
             aria-label={`Hapus ${task.nama_task} (belum didukung)`}
-            className="cursor-not-allowed rounded-lg p-2 text-[#C9BFB2]"
+            className="cursor-not-allowed rounded-lg p-2 text-subtle"
           >
             <Trash2 size={17} />
           </button>
@@ -144,7 +144,7 @@ function TabTasks() {
             </option>
           ))}
         </select>
-        {tasks.data && <span className="text-sm text-[#8B857B]">{tasks.data.length} task</span>}
+        {tasks.data && <span className="text-sm text-muted">{tasks.data.length} task</span>}
       </div>
 
       {tasks.isError && (
@@ -153,9 +153,9 @@ function TabTasks() {
         </p>
       )}
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-[#E7DBCC] bg-white">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-          <thead className="bg-[#F1EADF]">
+          <thead className="bg-sunken">
             <tr>
               <th className="px-4 py-4 font-semibold">Task</th>
               <th className="px-4 py-4 font-semibold">Est. Time</th>
@@ -165,22 +165,22 @@ function TabTasks() {
               <th className="px-4 py-4 text-right font-semibold">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EEE6DA]">
+          <tbody className="divide-y divide-line">
             {tasks.isPending ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#8B857B]">
+                <td colSpan={6} className="px-4 py-8 text-center text-muted">
                   Memuat...
                 </td>
               </tr>
             ) : (tasks.data ?? []).length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-[#8B857B]">
+                <td colSpan={6} className="px-4 py-8 text-center text-muted">
                   {idGoal !== "" || status !== "" ? (
                     "Tidak ada task yang cocok dengan filter."
                   ) : (
                     <>
                       Belum ada task. Task dibuat oleh AI dari goal-mu —{" "}
-                      <Link href="/planning/step-1" className="font-medium text-[#506851] underline">
+                      <Link href="/planning/step-1" className="font-medium text-primary underline">
                         buat rencana baru
                       </Link>
                       .
@@ -195,7 +195,7 @@ function TabTasks() {
         </table>
       </div>
 
-      <p className="mt-3 text-xs text-[#8B857B]">
+      <p className="mt-3 text-xs text-muted">
         Status juga diperbarui otomatis saat sesi task dikonfirmasi di kalender; perubahan manual di sini akan
         dihitung ulang begitu ada sesi task itu yang dikonfirmasi.
       </p>
@@ -205,7 +205,7 @@ function TabTasks() {
 
 function TabGoals() {
   const goals = useGoals();
-  if (goals.isPending) return <p className="mt-6 text-sm text-[#8B857B]">Memuat...</p>;
+  if (goals.isPending) return <p className="mt-6 text-sm text-muted">Memuat...</p>;
   if (goals.isError) {
     return (
       <p role="alert" className={`mt-6 ${errorBoxClass}`}>
@@ -214,18 +214,18 @@ function TabGoals() {
     );
   }
   if (goals.data.length === 0) {
-    return <p className="mt-6 text-sm text-[#8B857B]">Belum ada goal.</p>;
+    return <p className="mt-6 text-sm text-muted">Belum ada goal.</p>;
   }
   return (
-    <ul className="mt-6 divide-y divide-[#EEE6DA] rounded-xl border border-[#E7DBCC] bg-white">
+    <ul className="mt-6 divide-y divide-line rounded-xl border border-line bg-white">
       {goals.data.map((g) => (
         <li key={g.id_goal}>
           <Link
             href={`/goals/${g.id_goal}`}
-            className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#FCF8F2]"
+            className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-sunken"
           >
             <span className="font-medium">{g.judul_goal}</span>
-            <span className="shrink-0 text-xs text-[#8B857B]">
+            <span className="shrink-0 text-xs text-muted">
               {g.deadline ? `Deadline ${formatTanggal(g.deadline, { day: "numeric", month: "short", year: "numeric" })}` : ""}
             </span>
           </Link>
@@ -242,16 +242,16 @@ export default function TasksPage() {
     <DashboardLayout>
       <div className="mx-auto max-w-6xl">
         {/* TOP BAR */}
-        <header className="flex items-center justify-between border-b border-[#E9E0D4] pb-5">
-          <p className="text-xs text-[#8B857B]">Task Management</p>
+        <header className="flex items-center justify-between border-b border-line pb-5">
+          <p className="text-xs text-muted">Task Management</p>
           <UserAvatar />
         </header>
 
         {/* PAGE HEADING */}
         <section className="mt-7">
-          <p className="text-xs font-bold tracking-[0.12em] text-[#506851]">TUGAS</p>
+          <p className="text-xs font-bold tracking-[0.12em] text-primary">TUGAS</p>
           <h1 className="mt-3 text-3xl font-medium tracking-tight md:text-4xl">Kelola Tugas &amp; Target</h1>
-          <p className="mt-3 text-sm text-[#8B857B]">Prioritaskan aktivitas yang mendukung tujuanmu.</p>
+          <p className="mt-3 text-sm text-muted">Prioritaskan aktivitas yang mendukung tujuanmu.</p>
         </section>
 
         {/* TABS AND ADD BUTTON */}
@@ -266,8 +266,8 @@ export default function TasksPage() {
                 onClick={() => setActiveTab(tab)}
                 className={`rounded-full px-5 py-2 text-sm font-medium ${
                   activeTab === tab
-                    ? "bg-[#F0C4A4] text-[#45382E]"
-                    : "bg-[#ECE9E1] text-[#57564F] hover:bg-[#E2DDD3]"
+                    ? "bg-accent/30 text-ink"
+                    : "bg-sunken text-muted hover:bg-sunken"
                 }`}
               >
                 {tab}
@@ -279,7 +279,7 @@ export default function TasksPage() {
             type="button"
             disabled
             title={BELUM_DIDUKUNG}
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-[#D8CBBE] px-5 py-3 text-sm font-medium text-white"
+            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-line px-5 py-3 text-sm font-medium text-white"
           >
             <Plus size={16} />
             Tambah Tugas
@@ -289,7 +289,7 @@ export default function TasksPage() {
         {activeTab === "Tasks" && <TabTasks />}
         {activeTab === "Goals" && <TabGoals />}
         {activeTab === "Notes" && (
-          <div className="mt-6 rounded-xl border border-dashed border-[#D8CBB9] p-8 text-center text-sm text-[#8B857B]">
+          <div className="mt-6 rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
             Fitur Notes akan diimplementasikan pada tahap berikutnya.
           </div>
         )}
