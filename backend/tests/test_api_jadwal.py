@@ -366,13 +366,29 @@ def test_ubah_sesi_updates_task_status(client, db, data):
 
 def test_ubah_sesi_partial_task_in_progress(client, db, data):
     user, _, (_, b) = data
+    b.durasi_estimasi = 120  # butuh dua sesi 60 menit
     rabu = sesi_rabu(db, b)
     db.add(JadwalTask(task=b, waktu_mulai=dt(8, 9), waktu_selesai=dt(8, 10), status=JADWAL_TERJADWAL))
     db.commit()
 
     res = client.patch(f"{URL}/sesi/{rabu.id_jadwal}", json={"status": "selesai"}, headers=auth(user))
 
-    assert res.json()["status_task"] == TASK_IN_PROGRESS  # sesi Kamis masih terjadwal
+    assert res.json()["status_task"] == TASK_IN_PROGRESS  # sesi Kamis masih dibutuhkan
+    assert db.query(JadwalTask).filter_by(id_task=b.id_task, status=JADWAL_TERJADWAL).count() == 1
+
+
+def test_ubah_sesi_selesai_hapus_sesi_sisa_bila_durasi_terpenuhi(client, db, data):
+    """Durasi 60 menit sudah terpenuhi oleh sesi Rabu: sesi terjadwal sisanya (mis. pengganti buatan susun
+    ulang) dihapus dan task jadi done, tidak tertahan di in_progress."""
+    user, _, (_, b) = data
+    rabu = sesi_rabu(db, b)
+    db.add(JadwalTask(task=b, waktu_mulai=dt(8, 9), waktu_selesai=dt(8, 10), status=JADWAL_TERJADWAL))
+    db.commit()
+
+    res = client.patch(f"{URL}/sesi/{rabu.id_jadwal}", json={"status": "selesai"}, headers=auth(user))
+
+    assert res.json()["status_task"] == TASK_DONE
+    assert db.query(JadwalTask).filter_by(id_task=b.id_task, status=JADWAL_TERJADWAL).count() == 0
 
 
 def test_ubah_sesi_move_only_keeps_manual_task_status(client, db, data):

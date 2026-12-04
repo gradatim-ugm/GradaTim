@@ -430,10 +430,9 @@ def menit_sesi_selesai(task: Task) -> int:
 
 
 def hapus_sesi_pengganti(task: Task, sekarang: datetime) -> list[JadwalTask]:
-    """Dipanggil saat sesi `tidak_diketahui` dikonfirmasi `selesai` terlambat — susun ulang sudah sempat
-    membuatkan sesi pengganti. Jika menit sesi `selesai` kini sudah memenuhi durasi_estimasi (tanpa durasi:
-    cukup satu sesi selesai), sesi `terjadwal` task ini yang belum mulai dihapus. Panggil
-    `perbarui_status_task` sesudahnya."""
+    """Dipanggil setiap kali sebuah sesi dikonfirmasi `selesai`. Jika menit sesi `selesai` kini sudah memenuhi
+    durasi_estimasi (tanpa durasi: cukup satu sesi selesai), sesi `terjadwal` task ini dihapus, khusus
+    yang belum mulai (mis. sesi pengganti buatan susun ulang). Panggil `perbarui_status_task` sesudahnya."""
     cukup = menit_sesi_selesai(task) >= task.durasi_estimasi if task.durasi_estimasi else True
     if not cukup:
         return []

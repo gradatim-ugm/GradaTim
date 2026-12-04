@@ -222,7 +222,9 @@ def ubah_sesi(
         isi_fitur(db, current_user, [row], sekarang)  # snapshot lama tidak cocok lagi dengan slot baru
     if payload.status is not None:
         row.status = payload.status
-        if terlewat and payload.status == JADWAL_SELESAI:
+        if payload.status == JADWAL_SELESAI:
+            # Durasi task sudah terpenuhi → sesi terjadwal sisanya (mis. pengganti buatan susun ulang) dihapus,
+            # supaya task bisa jadi `done` dan tidak muncul berulang di kalender.
             hapus_sesi_pengganti(row.task, sekarang)
         perbarui_status_task(row.task)
 
